@@ -8,7 +8,9 @@
 
 *一个点是一个 AI 模型，红的那个最早，1950 年。数据：Epoch AI，CC BY 4.0。*
 
-**先看一遍**：点这一页上面绿色的 Code，再点 Download ZIP，整包下载下来。解压，用 Chrome 打开 `start.html`，按 → 键。按一下放一段动画，这一段叫一拍。按 F 全屏。这一页有声音，按 M 静音。不用装别的软件。没有网也能放，字体换成电脑里有的。
+**先看一遍**：[点这里，在浏览器里直接看](https://yha9806.github.io/guanwu-visual/start.html)。电脑上按 → 键，手机上点一下画面，就放一段动画，这一段叫一拍。点过头了，电脑上按 ←，手机上往右划，退回上一拍。手机横过来，图更大。电脑上按 F 全屏。这一页有声音，电脑上按 M 静音，手机上把音量调小。
+
+**想改成自己的**：[下载整包](https://github.com/yha9806/guanwu-visual/archive/refs/heads/main.zip)，解压，照下面「十分钟，换上自己的数据」一步一步做。没有网也能放，字体换成电脑里有的。
 
 ## 四条规矩
 
@@ -49,16 +51,16 @@
 
 | 手里有什么 | 想让人看出 | 用哪种，例子在哪 |
 |---|---|---|
-| 两三个总数 | 差几倍 | 葵盘（disc）<br>`examples/1-disc.html` |
-| 每年一个数 | 哪年多，哪年少 | 年轮（ring）<br>`examples/2-ring.html` |
-| 每年十二个月的数 | 哪里年年都高，哪一年不一样 | 起伏（wave）<br>`examples/3-wave.html` |
-| 一堆东西和一条分类的规则 | 哪类多，哪几个说不准 | 进抽屉（drawer）<br>`examples/4-drawer.html` |
-| 一串日期 | 从哪年开始密起来 | 落雨（rain）<br>`examples/5-rain.html` |
-| 一张带日期和类别的表 | 一条在全部里的哪里 | 退远（pullback）<br>`我的第一张.html` |
+| 两三个总数 | 差几倍 | 葵盘（disc）<br>[`examples/1-disc.html`](https://yha9806.github.io/guanwu-visual/examples/1-disc.html) |
+| 每年一个数 | 哪年多，哪年少 | 年轮（ring）<br>[`examples/2-ring.html`](https://yha9806.github.io/guanwu-visual/examples/2-ring.html) |
+| 每年十二个月的数 | 哪里年年都高，哪一年不一样 | 起伏（wave）<br>[`examples/3-wave.html`](https://yha9806.github.io/guanwu-visual/examples/3-wave.html) |
+| 一堆东西和一条分类的规则 | 哪类多，哪几个说不准 | 进抽屉（drawer）<br>[`examples/4-drawer.html`](https://yha9806.github.io/guanwu-visual/examples/4-drawer.html) |
+| 一串日期 | 从哪年开始密起来 | 落雨（rain）<br>[`examples/5-rain.html`](https://yha9806.github.io/guanwu-visual/examples/5-rain.html) |
+| 一张带日期和类别的表 | 一条在全部里的哪里 | 退远（pullback）<br>[`我的第一张.html`](https://yha9806.github.io/guanwu-visual/%E6%88%91%E7%9A%84%E7%AC%AC%E4%B8%80%E5%BC%A0.html) |
 
-一共二十二种，全在 [`docs/fields.md`](docs/fields.md)。每一种另有一页说明，放在 [`kit/fields/`](kit/fields/) 里，文件名就是括号里的英文，比如葵盘是 [`kit/fields/disc.md`](kit/fields/disc.md)。里面写着数据怎么给、参数调大调小会怎样、什么时候别用。
+一共二十二种，全在 [`docs/fields.md`](docs/fields.md)。每一种另有一页说明，放在 [`kit/fields/`](https://github.com/yha9806/guanwu-visual/tree/main/kit/fields) 里，文件名就是括号里的英文，比如葵盘是 [`kit/fields/disc.md`](kit/fields/disc.md)。里面写着数据怎么给、参数调大调小会怎样、什么时候别用。
 
-例子要留在 `examples/` 里打开。想挪到别处，就把 `kit/` 整个文件夹拷到例子旁边，再把例子代码里的 `../kit/` 都改成 `kit/`，一共三处。
+例子要留在 `examples/` 里打开。想挪到别处，就把 `kit/` 整个文件夹拷到例子旁边，再把例子代码里的 `../kit/` 都改成 `kit/`，一共四处。
 
 ## 五个词
 
@@ -79,7 +81,7 @@
 | `start.html` | 一张表接着看三遍，打开就能放 |
 | `我的第一张.html` | 换自己的数据，从这里开始 |
 | `examples/` | 五个例子，一个一种画法 |
-| [`docs/`](docs/) | 说明。挑画法看 [`fields.md`](docs/fields.md)，排版和海报看 [`layout-print.md`](docs/layout-print.md)，动效看 [`motion.md`](docs/motion.md)，参数和粒子看 [`params.md`](docs/params.md)，镜头和尺度看 [`camera-scale.md`](docs/camera-scale.md)，交之前看 [`checks.md`](docs/checks.md)，写页面看 [`kit.md`](docs/kit.md) |
+| `docs/` | 说明。挑画法看 [`fields.md`](docs/fields.md)，排版和海报看 [`layout-print.md`](docs/layout-print.md)，动效看 [`motion.md`](docs/motion.md)，参数和粒子看 [`params.md`](docs/params.md)，镜头和尺度看 [`camera-scale.md`](docs/camera-scale.md)，交之前看 [`checks.md`](docs/checks.md)，写页面看 [`kit.md`](docs/kit.md) |
 | `kit/` | 代码。`kit/fields/` 是二十二种画法，`kit/figures/` 是出海报和论文图的 Python 脚本 |
 | [`kit/画法合同.md`](kit/画法合同.md) | 想自己写一种新画法，读这一份 |
 | `tokens.json` | 颜色、字号、间距、时长的总表。海报脚本从这里取。网页不读它，网页的颜色和字号写在 `kit/gw.js` 里，要改就两处一起改 |
@@ -116,7 +118,9 @@ InstrumentSerif-Italic.ttf
 
 **guanwu-visual** is a small design system for showing data as individual marks: look at one, step back to see them all, read the shape, then return to the one you started with. It comes with a dependency-free JavaScript kit (WebGL canvas) and 22 ready-made ways to draw data.
 
-**Try it.** Click the green Code button above, choose Download ZIP, unzip it, open `start.html` in Chrome, and press →. Each press plays one short step of the animation, called a beat. Press F for full screen. This page has sound; press M to mute.
+**Try it.** [Open it in your browser](https://yha9806.github.io/guanwu-visual/start.html). Press → on a computer, or tap the picture on a phone. Each press plays one short step of the animation, called a beat. To go back a step, press ← on a computer, or swipe right on a phone. Turn the phone sideways for a bigger picture. On a computer, press F for full screen. This page has sound. On a computer, press M to mute. On a phone, turn the volume down.
+
+**Make it yours.** [Download the whole folder](https://github.com/yha9806/guanwu-visual/archive/refs/heads/main.zip), unzip it, and follow "Use your own data" below. It also works offline, with the fonts your computer already has.
 
 **Four rules.**
 1. Two grounds only: paper `#efede7` for single objects, type and print; near-black `#060708` for thousands of points. Change the ground only when the subject changes.

@@ -8,7 +8,7 @@
 <style>
   html, body { margin: 0; height: 100%; background: #060708; overflow: hidden; }
   body { display: grid; place-items: center; }
-  #s { width: min(100vw, 177.78vh); }                       /* 16:9，窗口多大就多大 */
+  #s { width: min(100vw, 177.78vh); width: min(100vw, 177.78dvh); }      /* 16:9，窗口多大就多大。手机上，地址栏挡住的那一条不算 */
 </style>
 </head>
 <body>
@@ -45,6 +45,7 @@ const 数据 = undefined;
 
 <script src="../kit/gw.js"></script>
 <script src="../kit/gw-stage.js"></script>
+<script src="../kit/gw-tap.js"></script>
 <script src="../kit/fields/wave.js"></script>
 <script>
 // 下面不用改
@@ -55,7 +56,7 @@ try {
     if (e.key === 'ArrowRight' || e.key === ' ') T.next(); if (e.key === 'ArrowLeft') T.prev(); if (e.key === 'r' || e.key === 'R') T.replay();
     if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
   });
-  document.getElementById('s').addEventListener('click', () => T.next());
+  GW.tap('#s', T);          // 点一下往下放，手机上左右划，还有开头那一行提示
 } catch (e) { 出错(e.message); }
 </script>
 </body>

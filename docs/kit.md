@@ -6,21 +6,25 @@
 
 ## 一、十行起步
 
-页面要放在 `kit/` 旁边。要跑检查，`tokens.json` 也要在 `kit/` 旁边。连着放几种画法，照最外层的 `start.html` 写，见第八节。只放一种，照下面这段写。现成的在 `examples/`。按 → 放下一拍，按 ← 退回。
+页面要放在 `kit/` 旁边。要跑检查，`tokens.json` 也要在 `kit/` 旁边。连着放几种画法，照最外层的 `start.html` 写，见第八节。只放一种，照下面这段写。现成的在 `examples/`。按 → 或者点一下，放下一拍。按 ← 退回。
 
 ```html
-<!doctype html><meta charset="utf-8"><title>葵盘</title>
-<style>body{margin:0;background:#060708}#s{width:min(100vw,177.7vh);margin:auto}</style>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>葵盘</title>
+<style>body{margin:0;background:#060708}#s{width:min(100vw,177.7vh);width:min(100vw,177.7dvh);margin:auto}</style>
 <div id="s"></div>
-<script src="kit/gw.js"></script><script src="kit/gw-stage.js"></script><script src="kit/fields/disc.js"></script>
+<script src="kit/gw.js"></script><script src="kit/gw-stage.js"></script><script src="kit/gw-tap.js"></script><script src="kit/fields/disc.js"></script>
 <script>
 const T = GW.stage('#s', { field: 'disc', auto: true, params: { per: 10 }, data: {      // per：一个点代表几个。最大的数不到几百，就写 1
   items: [{ name: '去年', v: 1200, unit: '份' }, { name: '今年', v: 5400, unit: '份' }], from: '示例数据' } });
+GW.tap('#s', T);
 addEventListener('keydown', e => { if (e.key === 'ArrowRight') T.next(); if (e.key === 'ArrowLeft') T.prev(); });
 </script>
 ```
 
-- `gw.js` 一定在最前，后面照这个次序写就行：`gw-sound.js`（要声音才载）→ `gw-stage.js` → `gw-show.js`（连着放几种才载）→ `gw-panel.js`（要面板或扫一遍才载）→ `fields/名.js`。开台子的那段放最后。
+- `gw.js` 一定在最前，后面照这个次序写就行：`gw-sound.js`（要声音才载）→ `gw-stage.js` → `gw-show.js`（连着放几种才载）→ `gw-tap.js`（要用手点才载）→ `gw-panel.js`（要面板或扫一遍才载）→ `fields/名.js`。开台子的那段放最后。
+- `GW.tap('#s', T)` 管用手点的。点一下往下放，点在画的外面也算。手指往左划是下一拍，往右划是上一拍。点在面板、按钮、链接上的不算。连着放几种的，写 `GW.tap('#s', SHOW)`。
+- 第一拍放完了还没有人按，它会写一行字。电脑上写「按 → 往下放」，手机上写「点一下，往下放」。手机竖着拿，再加一句「横过来看，图更大」。它先找画的外面，下面有空写在下面，右边有空写在右边。外面放不下，就在画里挑一处没有字的地方。往下走了一拍就收掉。打开就是最后一拍的，写「放完了」和怎么退回去。全屏的时候不写。不要这一行，写 `GW.tap('#s', T, { hint: false })`。
+- 手机上要看得清，有两处不能少。一处是第一行的 `viewport`，没有它，手机照电脑的宽度排，字小得看不见。一处是 `#s` 的宽写两遍，后一遍用 `dvh`。只写 `vh`，手机横过来的时候，上下两条会被地址栏挡住。
 - 换画法就换 `field`、`data`、`params` 和那一行 script。每种的数据格式在 `kit/fields/名.md`。主场是纸底的（`drawer hop ladder ring split trace`），body 的底色也换成 `#efede7`。
 - 字体要自己载，那行 `<link>` 在 `kit/guanwu.css` 开头。不载也能看，用的是系统宋体和苹方。
 
@@ -84,7 +88,7 @@ T.at(1, 2000).png('image/jpeg', .9);   // 第 1 拍第 2 秒那一张
 6. 边写边跑 `--fast`，两张截图自己看过，至少改一轮。
 7. 全查一遍，写 `fields/名.md`。
 
-`gw.js`、`gw-stage.js`、`gw-sound.js`、`gw-show.js` 不改，别的画法都靠它们。
+`gw.js`、`gw-stage.js`、`gw-sound.js`、`gw-show.js`、`gw-tap.js` 不改，别的画法都靠它们。
 
 ## 五、小工具
 

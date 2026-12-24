@@ -8,7 +8,7 @@
 <style>
   html, body { margin: 0; height: 100%; background: #060708; overflow: hidden; }
   body { display: grid; place-items: center; }
-  #s { width: min(100vw, 177.78vh); }                       /* 16:9，窗口多大就多大 */
+  #s { width: min(100vw, 177.78vh); width: min(100vw, 177.78dvh); }      /* 16:9，窗口多大就多大。手机上，地址栏挡住的那一条不算 */
 </style>
 </head>
 <body>
@@ -41,6 +41,7 @@ const 表 = Array.from({ length: 1200 }, (_, i) => ({
 <script src="kit/gw-sound.js"></script>
 <script src="kit/gw-stage.js"></script>
 <script src="kit/gw-show.js"></script>
+<script src="kit/gw-tap.js"></script>
 <script src="kit/fields/pullback.js"></script>
 <script src="kit/fields/drawer.js"></script>
 <script>
@@ -55,6 +56,7 @@ try {
     { field: 'drawer', face: 'paper', data: { kinds: 类, rule: 按什么分, unsure: '认不出', unit: 单位, one: 这一件, from: 出处, items: 表.map(x => ({ c: 类.indexOf(x.cat) })) } },     // 按规则收进抽屉
     { field: 'pullback', data: 认, beats: [4, 5], land: 'end' },                                      // 全部排成一盘，再认回那一件
   ], { sound: true });
+  GW.tap('#s', SHOW);          // 手机上怎么翻，还有开头那一行提示
 } catch (e) { 出错(e.message); }
 </script>
 </body>
