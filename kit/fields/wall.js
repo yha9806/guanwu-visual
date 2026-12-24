@@ -64,6 +64,7 @@
     says: '多到没法想的一堆数，从一整面看到其中一个。再说另一堆有它几倍大',
     mark: '推到底，一格＝一个数。退远了，一格＝一片数（4 的几次方个，写在屏上）',
     data: '{ n, value(i, x, y) → 第 i 个数, one 盯哪一个（可省）, name, big, bigName, from }　n 从一百万到一万亿',
+    nums: ['n', 'one', 'digits', 'big'],
     params: {
       n: { v: 1543714304, min: 5e8, max: 2e10, step: 1, zh: '一共多少个数', u: '个', kind: 'data' },
       big: { v: 2446182725504, min: 1e11, max: 5e12, step: 1, zh: '更大的那一样有多少个', u: '个', kind: 'data' },

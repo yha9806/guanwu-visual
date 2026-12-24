@@ -10,7 +10,7 @@
    count(b, t)：第 b 拍第 t 毫秒屏上有几个点。每次排好以后自己先数一遍，和数据对不上就报错。台子外面用 台子.S.count(b, t) 叫它。 */
 (function () {
   'use strict';
-  const { clamp, lerp, smooth, out, r2, hash, fmt, cn } = GW;
+  const { clamp, lerp, smooth, out, r2, hash, fmt } = GW, cn = v => v < 1e4 ? [GW.asis(v), ''] : GW.cn(v);
   const W = GW.W, P2 = Math.PI * 2, mod = (x, m) => ((x % m) + m) % m;
   // ---------- 时间（毫秒） ----------
   const FIRST = 4200, ENTER = 1700;                // 第一拍多长。第一个点用多久从左边走进来
@@ -46,6 +46,7 @@
     zh: '河', en: 'Stream', face: 'black',
     says: '每一刻流过多少：一个点代表同样多，数涨几倍，河就宽几倍',
     mark: '一个点代表同样多个，几个写在画面上', data: '{ items: [{ when, v, over }], unit, from }　unit 写「量词＋东西　范围」，中间空一个全角格。二到八项，照时间排。over 为真写「超过」。最大的一项 ÷ per 在 500 到 5,000 之间最好看，超过 12,000 会报错',
+    nums: ['items.*.v'],
     params: {
       per: { v: 1e11, min: 5e10, max: 1e11, step: 5e10, zh: '一个点代表几个', u: '个', kind: 'data' },
       wide: { v: 640, min: 320, max: 660, step: 10, zh: '最宽的时候河有多宽', u: '像素', kind: 'look' },
@@ -68,8 +69,9 @@
       const N = IT.map(d => Math.max(1, Math.round(d.v / per))), NMAX = Math.max(1, ...N), WIDE = Math.min(P.wide, NMAX * LOOSEST), exact = IT.every(d => Math.abs(d.v / per - Math.round(d.v / per)) < 1e-6);
       if (K < 2 || K > 8) stop(`items 要二到八项，现在是 ${K} 项`);
       IT.forEach((d, k) => { if (!(d.v > 0 && isFinite(d.v))) stop(`第 ${k + 1} 项的 v 要是大于 0 的数，现在是 ${d.v}`); if (!d.when) stop(`第 ${k + 1} 项没有写 when（什么时候）`); if (k && d.v < IT[k - 1].v) stop(`「${d.when}」比前一项小。这种画法只会涨，不会退，有涨有跌请画折线`); });
-      if (IT[0].v / per < .5) stop(`「${IT[0].when}」的 ${fmt(IT[0].v)} 还不到半个点，把 per 改小（现在一个点代表 ${fmt(per)}）`);
-      if (NMAX > MOST) stop(`最多的一次要画 ${fmt(NMAX)} 个点，超过 ${fmt(MOST)} 个画不下，把 per 改到 ${fmt(Math.ceil(IT[K - 1].v / MOST))} 以上`);
+      const lo = IT[0].v, hi = IT[K - 1].v, fit = Math.min(2 * lo, Math.max(IT.every(d => Number.isInteger(d.v)) ? 1 : 0, GW.nice(hi / 3000))); if (hi / MOST > 2 * lo) stop(`「${IT[K - 1].when}」是「${IT[0].when}」的 ${fmt(hi / lo)} 倍，差得太远，一张画里放不下。去掉头一项，或者换尺阶（ladder）`);          // fit：一个点代表几个合适
+      if (lo / per < .5) stop(`「${IT[0].when}」的 ${GW.asis(lo)} 还不到半个点，现在一个点代表 ${GW.asis(per)}。在 params 里写 per: ${fit}`);
+      if (NMAX > MOST) stop(`最多的一次要画 ${fmt(NMAX)} 个点，超过 ${fmt(MOST)} 个画不下。在 params 里写 per: ${fit}`);
       const RUSH = 1.12 * W / (1 - P.slow);                                                            // 开闸一次中间冲多远：最慢的边上也要冲过整整一屏，左边才不会露空
       const ms = [], gate = [], dur = [], show = [], size = [], bend = [], dot = [], base = []; let clock = 0;
       for (let k = 0; k < K; k++) {

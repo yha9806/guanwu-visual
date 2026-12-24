@@ -52,6 +52,7 @@
     says: '同一件事一次一次记下来，叠在一起，看得出哪里年年都高、哪一年不一样',
     mark: '一个大点＝一条记录（示例里是一个月的平均海温），一行＝一次（一年）。小点和细线只是把大点连起来',
     data: "{ rows: [{ name: '1950', v: [一行的数] }], cols: ['1 月', …], what: '东太平洋海面温度', unit: '℃', per: '年', rec: '个月', ticks: [标哪几列], one: 最后挑哪一行, from }　16—300 行，每行 8—200 个数，每行一样多，不能有空，一共不超过 24,000 个数",
+    nums: ['rows.*.v.*', 'ticks.*'],
     params: {
       n: { v: FULL, min: 16, max: FULL, step: 1, zh: '画几行（从第一行数起，拨到头＝全画）', u: '行', kind: 'data' },
       tie: { v: 14, min: 4, max: 24, step: 1, zh: '两个大点中间连几个小点', u: '个', kind: 'look' },
@@ -74,7 +75,7 @@
       const lack = [['what', '量的是什么，比如 气温'], ['per', '一行是一什么，比如 年'], ['rec', '一个点是一什么，比如 个月']].filter(([k]) => !(D && D[k])).map(([k, s]) => `${k}（${s}）`); if (lack.length) stop('还缺 ' + lack.join('、'));      // 这三个字要印在屏上
       if (!Array.isArray(G) || G.length < 2) stop('至少要两行，每行是 { name, v: [数] }');
       const nc = G[0].v.length; if (nc < 8) stop(`一行至少要 8 个数，才看得出起伏，现在是 ${nc} 个。这么少就直接画几根长短`);
-      G.forEach((r, j) => { if (r.v.length !== nc) stop(`第 ${j + 1} 行（${r.name}）有 ${r.v.length} 个数，第 1 行有 ${nc} 个，要一样多`); r.v.forEach((v, i) => { if (typeof v !== 'number' || !isFinite(v)) stop(`第 ${j + 1} 行（${r.name}）第 ${i + 1} 个不是数。有空缺不能连，先补好并写明`); }); });
+      G.forEach((r, j) => { if (r.name == null || r.name === '') stop(`第 ${j + 1} 行没有写 name`); if (r.v.length !== nc) stop(`第 ${j + 1} 行（${r.name}）有 ${r.v.length} 个数，第 1 行有 ${nc} 个，要一样多`); r.v.forEach((v, i) => { if (typeof v !== 'number' || !isFinite(v)) stop(`第 ${j + 1} 行（${r.name}）第 ${i + 1} 个不是数。有空缺不能连，先补好并写明`); }); });
       if ((D.cols || []).length !== nc) stop(`cols 要写 ${nc} 个列名，现在是 ${(D.cols || []).length} 个`);
       const RW = P.n >= FULL ? G : G.slice(0, Math.max(2, Math.round(P.n))), n = RW.length; if (n * nc > MOST) stop(`一共 ${fmt(n * nc)} 个数，超过 ${fmt(MOST)}：点会粘成一片。先把几行并成一行`);
       const K = nc > 60 ? 0 : clamp(Math.floor((FEW / n - 1) / (nc - 1)) - 1, 0, Math.round(P.tie)), m = (nc - 1) * (K + 1) + 1, GAP = Math.min(P.gap, DEEPEST / (n - 1));     // 一行本来就有 60 个以上的数，就不用小点了

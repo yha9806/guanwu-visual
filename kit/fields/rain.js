@@ -46,6 +46,7 @@
     zh: '落雨', en: 'Rain', face: 'black',
     says: '一件事是什么时候开始密起来的：一滴一条，按日期落，稀的地方真的空着',
     mark: '一滴＝一条记录', data: '{ t: [1950.4986, …] 每条的时间，单位是格（一格＝一年），十来条到五千条，unit: "个模型"，first: 最早那一条的名字，one: 红的是 t 里第几条（从 0 数，不给就是最早那条），who: 红的那一条叫什么，names: 每一格叫什么（不给就写整数，也就是年份），from: 出处 }',
+    nums: ['t.*', 'one'],
     params: {
       year: { v: .42, min: .16, max: .52, step: .02, zh: '一年放多久', u: '秒', kind: 'time' },
       first: { v: 6, min: 1, max: 12, step: 1, zh: '第一拍先放几滴', u: '滴', kind: 'time' },
@@ -63,6 +64,7 @@
       const no = s => { throw new Error('落雨（rain）：' + s); };                        // 画不好的数据在这里拦下，说清楚怎么改
       if (!D || !Array.isArray(D.t) || !D.t.length) no('没有数据。要 { t: [1950.5, …] }，每条一个时间');
       { const i = D.t.findIndex(v => typeof v !== 'number' || !isFinite(v)); if (i >= 0) no(`t 的第 ${i + 1} 个是 ${JSON.stringify(D.t[i])}，不是数。日期先换成年份加小数，比如 1950-07-02 写 1950.4986`); }
+      { const i = D.names ? -1 : D.t.findIndex(v => Number.isInteger(v) && v > 1e7 && v < 1e8); if (i >= 0) no(`t 的第 ${i + 1} 个是 ${D.t[i]}，看着像日期。日期先换成年份加小数，比如 1950-07-02 写 1950.4986`); }
       if (D.t.length > MOST) no(`${fmt(D.t.length)} 条太多，点会糊成一片，最多 ${fmt(MOST)} 条。先并一并，让一滴代表几条，并写进 unit`);
       const { M, text, col } = S, T = Float64Array.from(D.t).sort(), N = T.length, F = clamp(Math.round(P.first), 1, N);
       const T0 = Math.floor(T[0]), TE = T[N - 1], bin = i => Math.floor(T[i] + 1e-9), BINS = bin(N - 1) - T0 + 1, name = k => D.names ? String(D.names[k - T0] == null ? '' : D.names[k - T0]) : String(k);

@@ -245,6 +245,7 @@
     says: '一样东西一层一层分成很多份，哪一支最粗，最后散成多少个',
     mark: '一个末梢＝一个（一件、一个模型）。一段线多粗＝有几个从这里过',
     data: "{ root: '全部', leaves: [{ path: ['第一层', '第二层'], n: 几个, name }], one: 红的是第几条, rest, unit, from }　一到三层。末梢一共 5,000 个以内",
+    nums: ['leaves.*.n', 'one'],
     params: {
       top: { v: 3, min: 1, max: 4, step: 1, zh: '最粗的几支单独写名字', u: '支', kind: 'data' },
       rough: { v: 1.8, min: .4, max: 3, step: .1, zh: '地起伏多大', u: '', kind: 'look' },

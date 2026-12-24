@@ -42,6 +42,7 @@
     says: '一篇文字是长句多还是短句多。几篇、几稿并排，差在哪里',
     mark: '一竖行＝一句话，一格＝一个字',
     data: '{ rows: [{ name, n: [每一句几个字，照先后] }], pick: [第几行, 第几句], near: { 第几句: 原文 }, unit, what, from }　1 到 14 行。n 也可以换成 s: [原文, …]，字数自己数',
+    nums: ['rows.*.n.*', 'pick.*'],
     params: {
       long: { v: 40, min: 20, max: 60, step: 1, zh: '多少个字算长句', u: '字', kind: 'data' },
       near: { v: 46, min: 38, max: 56, step: 1, zh: '最近看的时候一个字多大', u: '像素', kind: 'look' },

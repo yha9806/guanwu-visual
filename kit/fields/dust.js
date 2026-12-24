@@ -31,6 +31,7 @@
     zh: '散尘', en: 'Quantile dust', face: 'black',
     says: '每个数有多说得准：准的是一根线，不准的是一片尘，压到零线的还不能算数',
     mark: '一粒＝这一项可能性的一小份（默认分成 200 粒，一粒占 0.5%）', data: '{ items: [{ name, est, se }] 或 [{ name, est, lo, hi }]（95% 区间）或 [{ name, draws: [抽样…] }], unit, title, zero: 跟谁比（默认 0）, one: 挑哪一项, from }　最多 30 项，3—14 项最好看',
+    nums: ['items.*.est', 'items.*.se', 'items.*.lo', 'items.*.hi', 'items.*.draws.*', 'zero'],
     params: {
       n: { v: 200, min: 60, max: 400, step: 20, zh: '一项几粒', u: '粒', kind: 'data' },
       r: { v: 2.4, min: 1.4, max: 3.4, step: .1, zh: '一粒多大', u: '像素', kind: 'look' },
@@ -49,7 +50,7 @@
     build(S, P, D) {
       const { M, text, num, col } = S, n = Math.round(P.n), stop = s => { throw new Error('散尘（dust）：' + s); }, ok1 = Number.isFinite;
       if (!D || !Array.isArray(D.items) || !D.items.length) stop('items 是空的，至少给一项'); if (D.items.length > MOST) stop(`给了 ${D.items.length} 项，最多 ${MOST} 项，再多每把尘就窄得看不出松紧了。先挑出要讲的，或者分几张画`); if (D.zero != null && !ok1(D.zero)) stop('zero 要是一个数');
-      D.items.forEach((d, i) => { const w = `第 ${i} 项「${d.name || ''}」`; if (d.draws) { if (d.draws.length < 20 || !Array.from(d.draws).every(ok1)) stop(w + '的 draws 至少要 20 个数，而且每个都是数'); return; } if (!ok1(d.est)) stop(w + '缺估计值 est'); if (d.lo != null || d.hi != null) { if (!ok1(d.lo) || !ok1(d.hi) || d.lo > d.est || d.hi < d.est) stop(w + '的 lo、hi 要成对给，而且 lo ≤ est ≤ hi'); } else if (!ok1(d.se) || d.se < 0) stop(w + '要给标准误 se（不小于 0），或者 lo 和 hi，或者 draws'); });
+      D.items.forEach((d, i) => { const w = `第 ${i + 1} 项${d.name ? `「${d.name}」` : ''}`; if (d.draws) { if (d.draws.length < 20 || !Array.from(d.draws).every(ok1)) stop(w + '的 draws 至少要 20 个数，而且每个都是数'); return; } if (!ok1(d.est)) stop(w + '缺估计值 est'); if (d.lo != null || d.hi != null) { if (!ok1(d.lo) || !ok1(d.hi) || d.lo > d.est || d.hi < d.est) stop(w + '的 lo、hi 要成对给，而且 lo ≤ est ≤ hi'); } else if (!ok1(d.se) || d.se < 0) stop(w + '要给标准误 se（不小于 0），或者 lo 和 hi，或者 draws'); });
       const N = D.items.length, zero = D.zero || 0, plain = v => Number(v).toLocaleString('en-US', { maximumSignificantDigits: 6 }), FOOT = LOWEST - Math.max(0, TALL - P.tall) / 2, TOP = FOOT - P.tall, HALF = Math.floor(n / 2);
       // 第 i 粒取累积概率 (i＋½)/n 的那个值：把分布切成一样多的 n 份，每份正中取一粒
       const it = D.items.map((d, j) => { const Q = quantile(d), v = new Float32Array(n); for (let i = 0; i < n; i++) v[i] = Q((i + .5) / n) - zero; return { d, j, v, mid: Q(.5) - zero, wide: Q(.975) - Q(.025), over: 0 }; });

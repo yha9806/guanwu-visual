@@ -91,6 +91,7 @@
     zh: '重排', en: 'Matrix seriation', face: 'black',
     says: '一张看着很乱的表，把像的行、像的列挪到一起，藏在里面的一块一块就看得出来',
     mark: '一个点＝表里的一格（一位给一件打的分），点的面积＝数值', data: '{ v: 行×列的数, max, near, row: {unit, name}, col: {unit, name}, cell, unit, names, pick, sum, from }　3—60 行、3—140 列，数都不小于 0',
+    nums: ['v.*.*', 'max', 'near', 'pick'],
     params: {
       rows: { v: 40, min: 12, max: 60, step: 1, zh: '几位评分人（只管示例数据）', u: '位', kind: 'data' },
       cols: { v: 96, min: 24, max: 140, step: 1, zh: '几件作品（只管示例数据）', u: '件', kind: 'data' },

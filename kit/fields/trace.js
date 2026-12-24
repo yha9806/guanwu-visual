@@ -71,6 +71,7 @@
     zh: '描线', en: 'Stroke by stroke', face: 'paper',
     says: '一样东西是一笔一笔来的：画到第几笔认得出来，先画什么、后画什么',
     mark: '一根线＝一笔', data: '{ strokes: [[x, y, x, y, …], …] 照下笔的先后, groups: [[名字, 几笔], …]（可省）, mark: 第几笔认得出来, name: 画的是什么, unit: "笔", from }　4—400 笔，坐标用什么单位都行，y 往下',
+    nums: ['strokes.*.*', 'groups.*.1', 'mark'],
     params: {
       few: { v: 6, min: 3, max: 9, step: 1, zh: '第一拍停在第几笔', u: '笔', kind: 'look' },
       stop: { v: 22, min: 12, max: 60, step: 1, zh: '第几笔认得出来', u: '笔', kind: 'data' },
@@ -90,7 +91,7 @@
       if (!Array.isArray(L0) || L0.length < 4) stop(`至少要 4 笔，现在 ${L0 ? L0.length : 0} 笔`); if (L0.length > MOST) stop(`最多 ${MOST} 笔，现在 ${L0.length} 笔。再多谱子上就分不出一根一根，换群飞（flock），或者先挑一部分`);
       L0.forEach((p, i) => { if (!Array.isArray(p) || p.length < 4 || p.length % 2) stop(`第 ${i + 1} 笔要写成 [x, y, x, y, …]，至少两个点，个数是双数`); if (!p.every(Number.isFinite)) stop(`第 ${i + 1} 笔里有不是数的坐标`); if (p.every((v, j) => v === p[j % 2])) stop(`第 ${i + 1} 笔没有长度。一个点也要给一小段`); });
       const N = L0.length, unit = D.unit || '笔'; if (D.mark != null && !(Number.isInteger(D.mark) && D.mark >= 3 && D.mark < N)) stop(`mark 是第几笔认得出来，要在 3 到 ${N - 1} 之间（后面至少留一笔），现在是 ${D.mark}`);
-      if (D.groups) { const n = D.groups.reduce((a, g) => a + g[1], 0); if (!D.groups.length || D.groups.length > 4) stop(`groups 要一到四段，现在 ${D.groups.length} 段。轻重只分得出四样`); if (!D.groups.every(g => Number.isInteger(g[1]) && g[1] > 0) || n !== N) stop(`groups 里各段加起来是 ${n} 笔，strokes 是 ${N} 笔，要一样多`); }
+      if (D.groups) { if (!D.groups.every(g => Array.isArray(g) && g.length === 2)) stop("groups 要写成 [['起形', 12], …]，一段一个名字、一个数。数里不写逗号"); const n = D.groups.reduce((a, g) => a + g[1], 0); if (!D.groups.length || D.groups.length > 4) stop(`groups 要一到四段，现在 ${D.groups.length} 段。轻重只分得出四样`); if (!D.groups.every(g => Number.isInteger(g[1]) && g[1] > 0) || n !== N) stop(`groups 里各段加起来是 ${n} 笔，strokes 是 ${N} 笔，要一样多`); }
       const K = clamp(Math.round(D.mark || P.stop), 3, N - 1) - 1, F = clamp(Math.round(P.few), 1, K);                                  // K：认得出来的那一笔（从 0 数），红的就是它，F：第一拍画几笔
       const G = D.groups || [['', N]], gOf = G.flatMap(([, n], g) => Array(n).fill(g));
       const tone = g => G.length === 1 ? 1 : TONE[g % 4], fat = g => G.length === 1 ? 1 : FAT[g % 4];

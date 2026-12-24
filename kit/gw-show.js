@@ -13,7 +13,8 @@
    换底也跟着走：新的底从红的那一个身上往外长开，长到谁，谁就换颜色。
    键：→ 空格 PageDown 下一拍　← PageUp 上一拍　1—9 跳到第几种　R 重放　F 全屏　M 静音　- = 音量。点一下也是下一拍
    地址 #b=2.1 是第 3 种的第 2 拍（都从 0 数），刷新还在原处。
-   返回 { next, prev, go(第几种, 第几拍), at(第几种, 第几拍, 毫秒), length(第几种, 第几拍), i, j, stage }。at 的 0 毫秒是按下去那一刻，接缝也算在里面，录视频用它 */
+   后面几种放到跟前才开。哪一种画不出来，原因写在画上。要写在别处，给 onfail：GW.show('#s', [...], { onfail: 话 => … })
+   返回 { next, prev, go(第几种, 第几拍), at(第几种, 第几拍, 毫秒), length(第几种, 第几拍), i, j, stage, last }。last 是不是放到底了。at 的 0 毫秒是按下去那一刻，接缝也算在里面，录视频用它 */
 (function (root) {
   'use strict';
   const GW = root.GW, { clamp, lerp, seg, smooth, ease, few, run, mix, zoom, view } = GW, W = GW.W, H = GW.H;
@@ -65,13 +66,15 @@
 
   GW.show = function (host, list, o = {}) {
     if (typeof host === 'string') host = document.querySelector(host); if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.style.aspectRatio = host.style.aspectRatio || '16 / 9'; host.style.overflow = 'hidden';
-    const RM = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false }, quiet = () => !!o.still || RM.matches, L = list.map(it => { if (!GW.fields[it.field]) throw new Error('没有这种画法：' + it.field); return { ...it, T: null, el: null, seq: null }; });
+    const RM = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false }, quiet = () => !!o.still || RM.matches, L = list.map((it, q) => { if (!GW.fields[it.field]) { const s = `第 ${q + 1} 种。没有载进来这种画法：${it.field}。看看 script 里有没有 kit/fields/${it.field}.js 这一行`; GW.oops(host, s); throw new Error(s); } return { ...it, T: null, el: null, seq: null }; });
     const veil = document.createElement('canvas'); veil.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;display:none'; veil.setAttribute('aria-hidden', 'true'); host.appendChild(veil);
     let i = 0, j = 0, raf = 0, vf = 0, cut = null, idle = 0, dead = false; const API = {};
 
     // 只开着前后几块台子，浏览器给的显卡画布有数
-    function open(q) { const it = L[q]; if (it.T) return it; const el = it.el = document.createElement('div'); el.style.cssText = 'position:absolute;inset:0;visibility:hidden'; host.insertBefore(el, veil); it.T = GW.stage(el, { field: it.field, data: it.data, params: it.params, face: it.face, seed: it.seed, sound: !!o.sound, still: !!o.still, k: o.k }); it.T.pause(); it.seq = it.beats || it.T.beats.map((_, b) => b); it.seq.forEach((b, k) => { if (!k || it.seq[k - 1] !== b - 1) it.T.clean.add(b); }); it.T.ondone = () => { clearTimeout(idle); idle = setTimeout(() => { if (!dead && !cut && i + 1 < L.length && !L[i].T.playing) open(i + 1); }, 240); }; return it; }
-    const front = q => { L.forEach((it, k) => { if (!it.T) return; it.el.style.visibility = k === q ? 'visible' : 'hidden'; if (k !== q) it.T.pause(); if (Math.abs(k - q) > 1) { it.T.destroy(); it.el.remove(); it.T = it.el = null; } }); host.style.background = L[q].T.S._c.bg; };
+    function open(q) { const it = L[q]; if (it.T) return it; if (it.bad) throw it.bad; const el = it.el = document.createElement('div'); el.style.cssText = 'position:absolute;inset:0;visibility:hidden'; host.insertBefore(el, veil); try { it.T = GW.stage(el, { field: it.field, data: it.data, params: it.params, face: it.face, seed: it.seed, sound: !!o.sound, still: !!o.still, k: o.k }); const n = it.T.beats.length; it.seq = it.beats || it.T.beats.map((_, b) => b); if (!Array.isArray(it.seq) || !it.seq.length || it.seq.some(b => !it.T.beats[b])) throw new Error(`${GW.fields[it.field].zh}（${it.field}）的 beats 写成了 ${JSON.stringify(it.beats)}。它有 ${n} 拍，${n > 1 ? `从 0 数到 ${n - 1}，例如 [0, 1]` : '只能写 [0]'}`); } catch (e) { if (it.T) it.T.destroy(); el.remove(); it.T = it.el = null; it.bad = o.onfail ? e : new Error(`第 ${q + 1} 种。${e.message}`, { cause: e }); if (o.onfail) o.onfail(e.message, q); else GW.oops(host, it.bad.message); throw it.bad; } it.T.pause(); it.seq.forEach((b, k) => { if (!k || it.seq[k - 1] !== b - 1) it.T.clean.add(b); }); it.T.ondone = () => { clearTimeout(idle); idle = setTimeout(() => { if (!dead && !cut && i + 1 < L.length && !L[i].T.playing) got(i + 1); }, 240); }; return it; }
+    // 往下放的时候碰到画不出来的，停在原处。头一次，原因写在画上，或者交给 onfail，控制台里也留一行。往回走了那行字收掉，再按到它（asked）又写上
+    const got = (q, asked) => { try { return open(q); } catch (e) { const it = L[q]; if (e !== it.bad) throw e; if (!it.told) { it.told = true; console.error(e); } else if (asked && !o.onfail) GW.oops(host, e.message); return null; } };
+    const front = q => { GW.oops(host); L.forEach((it, k) => { if (!it.T) return; it.el.style.visibility = k === q ? 'visible' : 'hidden'; if (k !== q) it.T.pause(); if (Math.abs(k - q) > 1) { it.T.destroy(); it.el.remove(); it.T = it.el = null; } }); host.style.background = L[q].T.S._c.bg; };
     const tell = () => { if (o.hash !== false) try { history.replaceState(null, '', location.pathname + location.search + '#b=' + i + '.' + j); } catch { } if (o.onstep) o.onstep(i, j, API); };
     // 拿一张旧的盖着，慢慢化开
     function melt(pic, ms) { cancelAnimationFrame(vf); veil.width = pic.width; veil.height = pic.height; veil.getContext('2d').drawImage(pic, 0, 0); veil.style.display = 'block'; veil.style.opacity = 1; const t0 = performance.now(); (function f() { const u = (performance.now() - t0) / ms; veil.style.opacity = 1 - smooth(0, 1, u); if (u < 1) vf = requestAnimationFrame(f); else { veil.style.display = 'none'; veil.width = 0; } })(); }
@@ -124,27 +127,27 @@
     // 接缝放完：换成下一种自己画，接着往下放
     function land(p, b, b0) { cut = null; b.at(b0, p.tB); if (p.tB >= b.beats[b0].ms - 1) { b.go(b0); b.ondone(); } else b.play(); }
     function cross() {
-      const a = L[i].T; a.pause(); const it = open(i + 1), b = it.T, b0 = it.seq[0], p = quiet() ? { kind: 'cut' } : plan(a, b, b0, it.seam, it.land === 'end'), pic = p.kind === 'melt' ? a.snap() : null; i++; j = 0; front(i);
+      const it = got(i + 1, true); if (!it) return false; const a = L[i].T; a.pause(); const b = it.T, b0 = it.seq[0], p = quiet() ? { kind: 'cut' } : plan(a, b, b0, it.seam, it.land === 'end'), pic = p.kind === 'melt' ? a.snap() : null; i++; j = 0; front(i);
       if (p.kind === 'cut') { if (quiet()) b.go(b0); else { b.at(b0, 0); b.replay(); } } else if (p.kind === 'melt') { b.at(b0, 0); b.replay(); melt(pic, 460); }
       else { cut = p; const t0 = performance.now(); if (o.sound && GW.snd) { GW.sounding = true; GW.snd.wake(); GW.snd.turn(it.field, b0, true); GW.snd.cues(p.cues, t0); } (function f() { if (dead || cut !== p) return; const t = performance.now() - t0; if (t < p.ms) { b.borrow(S => p.frame(S, t), cAbg(p, a)); raf = requestAnimationFrame(f); } else land(p, b, b0); })(); }
-      tell();
+      tell(); return true;
     }
     const cAbg = (p, a) => a.S ? GW.rgb(GW.FACE[a.face].bg) : null;
     function stopCut() { if (!cut) return false; cancelAnimationFrame(raf); cut = null; return true; }
     function step(b) { const T = L[i].T; if (b === T.b + 1) T.next(); else { const pic = T.snap(); T.at(b, 0, b ? T.beats[b - 1].ms : null); T.replay(); melt(pic, 260); } }
     API.next = () => {
       const it = L[i]; if (cut) { const p = cut, b = it.T, pic = b.snap(); stopCut(); b.at(it.seq[0], p.tB); melt(pic, 260); }                                       // 接缝没走完就按：从现在这张化开，直接往下
-      if (j + 1 < it.seq.length) { j++; step(it.seq[j]); tell(); return true; } if (i + 1 >= L.length) return false; cross(); return true;
+      if (j + 1 < it.seq.length) { j++; step(it.seq[j]); tell(); return true; } return i + 1 < L.length && cross();
     };
-    API.go = (q, k = 0) => { stopCut(); cancelAnimationFrame(vf); veil.style.display = 'none'; q = clamp(Math.round(q) || 0, 0, L.length - 1); const it = open(q); i = q; j = clamp(k < 0 ? it.seq.length - 1 : Math.round(k) || 0, 0, it.seq.length - 1); front(i); it.T.go(it.seq[j]); it.T.ondone(); tell(); };
+    API.go = (q, k = 0) => { q = clamp(Math.round(q) || 0, 0, L.length - 1); const it = got(q, true); if (!it) return; stopCut(); cancelAnimationFrame(vf); veil.style.display = 'none'; i = q; j = clamp(k < 0 ? it.seq.length - 1 : Math.round(k) || 0, 0, it.seq.length - 1); front(i); it.T.go(it.seq[j]); it.T.ondone(); tell(); };
     API.prev = () => { if (!cut && j) API.go(i, j - 1); else if (i) API.go(i - 1, -1); else API.go(0, 0); };
     // 画出某一拍的第几毫秒（录视频、截图、测试）。第一拍前面有接缝的，0 毫秒是按下去那一刻
     const seams = new Map(), seamOf = q => { if (!q || quiet()) return null; if (!seams.has(q)) { const a = open(q - 1).T, sa = L[q - 1].seq, it = open(q); a.at(sa[sa.length - 1]); const p = plan(a, it.T, it.seq[0], it.seam, it.land === 'end'); p.a = a; seams.set(q, p); } const p = seams.get(q); return p.frame ? p : null; };
     API.length = (q, k = 0) => { const it = open(q), b = it.seq[k], p = k ? null : seamOf(q); return it.T.beats[b].ms + (p ? p.ms - p.tB : 0); };
     API.at = (q, k, t) => { stopCut(); const it = open(q), b = it.seq[k], p = k ? null : seamOf(q); i = q; j = k; front(q); if (p && t < p.ms) it.T.borrow(S => p.frame(S, t), cAbg(p, p.a)); else it.T.at(b, p ? p.tB + t - p.ms : t); return API; };
     API.seam = q => { const p = q ? (seamOf(q) || seams.get(q)) : null; return p ? { kind: p.kind, ms: p.ms || 0, tB: p.tB || 0 } : null; };
-    API.destroy = () => { dead = true; stopCut(); cancelAnimationFrame(vf); clearTimeout(idle); L.forEach(it => { if (it.T) { it.T.destroy(); it.el.remove(); } }); veil.remove(); removeEventListener('keydown', keys); removeEventListener('hashchange', back); host.removeEventListener('click', tap); };
-    Object.defineProperties(API, { i: { get: () => i }, j: { get: () => j }, stage: { get: () => L[i].T }, crossing: { get: () => !!cut }, count: { value: L.length } });
+    API.destroy = () => { dead = true; GW.oops(host); stopCut(); cancelAnimationFrame(vf); clearTimeout(idle); L.forEach(it => { if (it.T) { it.T.destroy(); it.el.remove(); } }); veil.remove(); removeEventListener('keydown', keys); removeEventListener('hashchange', back); host.removeEventListener('click', tap); };
+    Object.defineProperties(API, { i: { get: () => i }, j: { get: () => j }, stage: { get: () => L[i].T }, crossing: { get: () => !!cut }, count: { value: L.length }, last: { get: () => i + 1 >= L.length && j + 1 >= L[i].seq.length } });
 
     const hash = () => { const m = /b=(\d+)(?:\.(\d+))?/.exec(location.hash); return m && o.hash !== false ? [+m[1], +(m[2] || 0)] : null; }, back = () => { const h = hash(); if (h && (h[0] !== i || h[1] !== j)) API.go(...h); };
     function keys(e) {
@@ -153,7 +156,7 @@
       else if (/^[1-9]$/.test(k)) { if (+k <= L.length) API.go(+k - 1); } else if (k === 'r' || k === 'R') { if (!cut) L[i].T.replay(); } else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : host.requestFullscreen && host.requestFullscreen(); } else if (GW.snd) GW.snd.key(e);
     }
     const tap = () => API.next(); if (o.keys !== false) { addEventListener('keydown', keys); addEventListener('hashchange', back); } if (o.click !== false) host.addEventListener('click', tap);
-    const h = hash(); if (h) API.go(...h); else { const it = open(0); front(0); if (quiet()) it.T.go(it.seq[0]); else { it.T.at(it.seq[0], 0); it.T.replay(); } tell(); } return API;
+    const h = hash(); if (h) API.go(...h); if (!L[i].T) { const it = open(0), no = L.find(m => m.bad); front(0); if (quiet()) it.T.go(it.seq[0]); else { it.T.at(it.seq[0], 0); it.T.replay(); } tell(); if (no && !o.onfail) GW.oops(host, no.bad.message); } return API;
   };
   GW.show.sort = sort;
 })(typeof window !== 'undefined' ? window : globalThis);

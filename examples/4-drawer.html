@@ -16,7 +16,7 @@
 <script>
 // 出错的时候，把原因写在屏幕上。这一段不用改
 function 出错(话) { if (出错.过) return; 出错.过 = true; document.body.style.cssText = 'display:block;background:#efede7;color:#1a1a18;overflow:auto'; document.body.innerHTML = '<p style="font:28px/1.8 sans-serif;max-width:26em;margin:12vh auto;padding:0 1em;white-space:pre-wrap"></p>'; document.body.firstChild.textContent = '画不出来。\n' + 话 + '\n\n改完存盘，回到这里刷新。'; }
-onerror = (话, 哪页, 行) => { 出错(/Script error/.test(话) ? '有一个文件没有读到，或者里面写错了。看看 kit 文件夹在不在，有没有改过。' : '第 ' + 行 + ' 行附近写错了，多半是少了引号、逗号，或者用了中文标点。\n' + 话); };
+onerror = (话, 哪页, 行) => { 出错(/Script error/.test(话) ? '有一个文件没有读到，或者里面写错了。看看 kit 文件夹在不在，有没有改过。' : '第 ' + 行 + ' 行附近写错了，多半是少了引号、逗号，或者用了中文标点。数里不写逗号，5,400 写成 5400。\n' + 话); };
 </script>
 
 <script>
@@ -34,7 +34,7 @@ const 数据 = undefined;
 <script>
 // 下面不用改
 try {
-  if (!window.GW) throw new Error('没有找到 kit 文件夹。它要和 examples 文件夹放在一起，整包解压以后再打开。');
+  if (!window.GW) throw new Error('没有找到 kit 文件夹。整包解压以后再打开。这一页要是挪过地方，把 kit 文件夹拷到它旁边，再把这一页里的 ' + '../' + 'kit/ 都改成 kit/，一共四处。');
   const T = window.T = GW.stage('#s', { field: 'drawer', auto: true, data: 数据 });
   addEventListener('keydown', e => {
     if (e.key === 'ArrowRight' || e.key === ' ') T.next(); if (e.key === 'ArrowLeft') T.prev(); if (e.key === 'r' || e.key === 'R') T.replay();

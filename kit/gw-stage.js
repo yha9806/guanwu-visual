@@ -132,30 +132,61 @@ void main(){ float d=sq==1?max(abs(v.x),abs(v.y))-R:length(v)-R, a=A*clamp(.5-d/
   GW.FAM = FAM;
   GW.font = (f, size, w) => { const it = f === 'latin' ? 'italic ' : ''; return `${it}${w || (f === 'serif' ? 500 : 400)} ${size}px ${FAM[f] || FAM.sans}`; };
 
+  // 1、2、5、10、20……里挨着 x 的那一个。up：往大里取，不写就往小里取
+  GW.nice = (x, up) => { const p = 10 ** Math.floor(Math.log10(x) + 1e-9); return +((up ? [1, 2, 5, 10].find(m => m * p >= x * (1 - 1e-9)) : [5, 2, 1].find(m => m * p <= x * (1 + 1e-9))) * p).toPrecision(3); };
+
   // ---------- 台子 ----------
   const RM = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false, addEventListener() { } };
+  // 数据里的哪一处，说成学生数得出来的话：['items', 1, 'v'] → items 第 2 项「今年」的 v
+  const where = (D, at) => { let s = '', x = D, num = false; at.forEach((q, i) => { x = x == null ? x : x[q]; const n = typeof q === 'number', name = x && typeof x === 'object' && (x.name || x.when); s += n ? `${num ? '的' : ' '}第 ${q + 1} ${i < at.length - 1 ? '项' : '个'}${typeof name === 'string' ? `「${name}」` : ''}` : (i ? (num ? '的 ' : ' 的 ') : '') + q; num = n; }); return num ? s : s + ' '; };
+  // 数组里空着一格，多半是多写了一个逗号
+  const holes = (D, x = D, at = []) => { if (at.length > 5 || !x || typeof x !== 'object' || ArrayBuffer.isView(x)) return; const go = i => { const v = x[i]; if (v && typeof v === 'object') holes(D, v, [...at, i]); }; if (Array.isArray(x)) for (let i = 0; i < x.length; i++) { if (!(i in x)) throw new Error(`data 里 ${where(D, [...at, i])}是空的，多半是多写了一个逗号`); go(i); } else for (const k in x) go(k); };
+  // 数加了引号的，去掉引号当数用。画法在 nums 里写哪几处是数，'items.*.v' 就是每一项的 v。带了逗号、单位的，说清是哪一处。交进来的那一份不动
+  const TIMES = { 十: 10, 百: 100, 千: 1e3, 万: 1e4, 十万: 1e5, 百万: 1e6, 千万: 1e7, 亿: 1e8, 十亿: 1e9, 百亿: 1e10, 千亿: 1e11, 万亿: 1e12 };
+  // 一个字里写的是多少。n：本来就是数。bad：开头是数，后面跟着别的。as：认得准该写成多少，逗号隔三位、隔四位都认
+  // 3千米、5千克的千不是一千，86.2 k、10²、300多说不准是多少，不猜。日期和一个词，先听画法自己怎么说
+  const read = raw => {
+    const s = raw.replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).trim().replace(/^−/, '-'); if (/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) return { n: +s };
+    if (!/^[-+]?\.?\d/.test(s) || /^\d{4}\s*([-\/年]\s*\d{1,2}|\.\d{1,2}\.\d)/.test(s)) return {};
+    const u = /^([-+]?(?:\d{1,3}(?:[,\s]\d{3})+(?!\d)|\d{1,4}(?:,\d{4})+(?!\d)|\d*)(?:\.\d+)?)\s*([十百千万亿]*)\s*(.*)$/s.exec(s), k = u[2] ? TIMES[u[2]] : 1;
+    const sure = k && !/^[a-z,.]|[\d¹²³⁰⁴-⁹¼-¾零一二三四五六七八九十百千万亿兆两半多余几来]/i.test(u[3]) && !(u[2] && /^[克米瓦卡赫帕焦伏分]/.test(u[3])); return { bad: true, as: sure ? +(u[1].replace(/[,\s]/g, '') * k).toPrecision(12) : null };
+  };
+  const plain = (D, path, vague) => {
+    const p = path.split('.').map(k => /^\d+$/.test(k) ? +k : k), at = [];
+    const one = raw => { const r = read(raw); if ('n' in r) return r.n; const say = `data 里 ${where(D, at)}写成了 '${raw}'。这里要的是数，${r.as == null ? '' : `写成 ${r.as}，`}不带引号、逗号和单位`; if (r.bad) throw new Error(say); if (raw.trim()) vague(say); return raw; };
+    const walk = (x, i) => {
+      if (!x || typeof x !== 'object' || ArrayBuffer.isView(x)) return x; let out = x;
+      const go = q => { const v = x[q]; at[i] = q; at.length = i + 1; const w = i < p.length - 1 ? walk(v, i + 1) : typeof v === 'string' ? one(v) : v; if (w !== v && (w === w || v === v)) { if (out === x) out = Array.isArray(x) ? x.slice() : { ...x }; out[q] = w; } };
+      if (p[i] !== '*') go(p[i]); else if (Array.isArray(x)) for (let q = 0; q < x.length; q++) go(q); return out;
+    };
+    return walk(D, 0);
+  };
+  // 画不出来，原因写在放画的地方。不给话，就是收掉
+  const oops = GW.oops = (host, s) => { for (const e of [...host.children]) if (e.localName === 'gw-oops') e.remove(); if (!s) return; const e = document.createElement('gw-oops'), c = GW.FACE.paper; e.style.cssText = `all:initial;position:absolute;left:0;right:0;bottom:0;z-index:8;padding:12px 16px;font:400 16px/1.7 "Noto Sans SC",sans-serif;color:${c.fg};background:${c.bg}`; e.textContent = '画不出来。' + s; host.appendChild(e); };
   GW.stage = function (host, o = {}) {
-    if (typeof host === 'string') host = document.querySelector(host);
-    const F = GW.fields[o.field]; if (!F) throw new Error('没有这种画法：' + o.field);
-    host.classList.add('gw-stage'); if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.style.aspectRatio = host.style.aspectRatio || '16 / 9'; host.style.overflow = 'hidden';
+    if (typeof host === 'string') { const s = host; host = document.querySelector(s); if (!host) throw new Error(`网页里没有 ${s}。放画的那个 div 要写在这一段 script 前面`); }
+    host.classList.add('gw-stage'); if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.style.aspectRatio = host.style.aspectRatio || '16 / 9'; host.style.overflow = 'hidden'; oops(host);
+    const F = GW.fields[o.field]; if (!F) { const L = Object.keys(GW.fields), s = `没有载进来这种画法：${o.field}。${L.length ? `载进来的是 ${L.join('、')}。field 写的，要和 script 里 kit/fields/ 后面的文件名一样` : 'script 里要有一行 kit/fields/名.js，放在这一段前面'}`; oops(host, s); throw new Error(s); }
+    // 参数的名字对不上，写的不是数，都先说清楚，不往下画
+    const known = p => { const has = Object.keys(F.params), no = Object.keys(p || {}).filter(k => !has.includes(k)), odd = has.find(k => p && k in p && (p[k] === '' || p[k] === null || !Number.isFinite(+p[k]))), s = no.length ? `${F.zh}（${o.field}）的 params 里没有 ${no.join('、')}，只有 ${has.join('、')}。刚换了画法的，先写成 params: {}` : odd ? `${F.zh}（${o.field}）的 params 里，${odd} 要写成数` : ''; if (s) { oops(host, s); throw new Error(s); } return Object.fromEntries(Object.entries(p || {}).map(([k, v]) => [k, +v])); }, P0 = known(o.params);
     const mk = () => { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; c.setAttribute('aria-hidden', 'true'); host.appendChild(c); return c; };
     let cv = mk(), M = pens(cv); const top = mk(), g = top.getContext('2d'); host.setAttribute('role', 'img');
-    const watch = () => cv.addEventListener('webglcontextlost', () => { if (dead) return; const old = cv; cv = mk(); host.insertBefore(cv, old); old.remove(); cv.width = old.width; cv.height = old.height; M = flatPens(cv.getContext('2d', { alpha: false })); S.M = M; build(); if (!raf) again(); });      // 浏览器最多给十六块显卡画布，再多就把最早的收走：换成普通画布接着画
-    const T = { host, field: o.field, def: F, b: 0, t: 0, params: { ...GW.defaults(o.field), ...(o.params || {}) }, seed: o.seed == null ? 7 : o.seed, face: o.face || F.face || 'black', still: !!o.still, playing: false, words: [], onbeat: o.onbeat || null, ondone: o.ondone || null };
+    const watch = () => cv.addEventListener('webglcontextlost', () => { if (dead) return; const old = cv; cv = mk(); host.insertBefore(cv, old); old.remove(); cv.width = old.width; cv.height = old.height; M = flatPens(cv.getContext('2d', { alpha: false })); S.M = M; rebuild(); if (!raf) again(); });      // 浏览器最多给十六块显卡画布，再多就把最早的收走：换成普通画布接着画
+    const T = { host, field: o.field, def: F, b: 0, t: 0, params: { ...GW.defaults(o.field), ...P0 }, seed: o.seed == null ? 7 : o.seed, face: o.face || F.face || 'black', still: !!o.still, playing: false, words: [], onbeat: o.onbeat || null, ondone: o.ondone || null }; T.first = { ...T.params };          // first：打开的时候是哪几个数
     const has = new Map(); let late = 0, faces0 = document.fonts ? document.fonts.size : 0;                                                      // 用到的字。网页字体是按字分块下载的，缺哪个要哪个，到齐了重画一遍
-    let dear = 0; const fresh = () => { if (late) return; late = setTimeout(() => { late = 0; if (dead) return; const a = performance.now(); if (M.refont) M.refont(); build(); if (!raf) again(); dear = performance.now() - a; }, Math.max(40, Math.min(1500, dear * 8))); };      // 重排一次要一两百毫秒的画法，隔开一点再排，免得第一拍一顿一顿
+    let dear = 0; const fresh = () => { if (late) return; late = setTimeout(() => { late = 0; if (dead) return; const a = performance.now(); if (M.refont) M.refont(); rebuild(); if (!raf) again(); dear = performance.now() - a; }, Math.max(40, Math.min(1500, dear * 8))); };      // 重排一次要一两百毫秒的画法，隔开一点再排，免得第一拍一顿一顿
     // 光等 load 说「到了」会漏：iPhone 的 Safari 把字体的样式表装两遍，中间要过的字就等不来了，第一拍停在替代的字上。所以有新的字要用，就接着数，装好的字体多了一块就重排一遍，一分钟没有动静才停。等久一点，是因为网慢的时候一块字能晚十几秒，Safari 又不说「正在取」
     let eye = 0, till = 0, got = ''; const tally = () => { let n = 0; document.fonts.forEach(f => { if (f.status === 'loaded') n++; else if (f.status === 'loading') till = performance.now() + 6e4; }); return n + '/' + document.fonts.size; };
     const heed = () => { till = performance.now() + 6e4; if (eye) return; got = tally(); eye = setInterval(() => { const s = tally(); if (s !== got) { got = s; till = performance.now() + 6e4; fresh(); } if (dead || performance.now() > till) { clearInterval(eye); eye = 0; } }, 150); };
     const need = (font, s) => { const D = document.fonts; if (!D || !D.check) return; if (D.size !== faces0) { faces0 = D.size; has.clear(); } const k = font.replace(/[\d.]+px/, ''); let q = has.get(k); if (!q) has.set(k, q = new Set()); for (const ch of s) { if (q.has(ch)) continue; q.add(ch); heed(); let ok = true; try { ok = D.check(font, ch); } catch { } if (!ok) D.load(font, ch).then(fresh, () => { }); } }; M.need = need; watch();
-    const clouds = []; let K = 1, wide = W, scene = null, raf = 0, t0 = 0, from = null, data = o.data || null, seen = true, dead = false, js = [], gaps = [], lastRaf = 0;
+    const clouds = []; let K = 1, wide = W, scene = null, raf = 0, t0 = 0, from = null, data = o.data || null, seen = true, dead = false, js = [], gaps = [], lastRaf = 0, odd = '', neat = null, vague = '';          // odd：屏上写出 undefined 的那一行，数据里自己写着这几个字的不算。neat：去掉了引号的那一份数据。vague：有一处该是数，写的是一个词，画法自己没有说，就由台子说
 
     // 画法里用得到的东西都在 S 里
     const S = T.S = {
       GW, M, g, W, H, get k() { return K; }, get face() { return T.face; }, get c() { return S._c; }, rng: GW.rng(T.seed), words: T.words, froms: [],                    // froms[b]＝第 b 拍按下去那一刻，上一拍停在第几毫秒（frame 的 from 就是 froms[b]，要更早的自己查）
       // 写一行字：f 哪种字体，w 字重，al 对齐，a 浓淡，c 颜色，halo 周围垫一圈底色
       text(s, x, y, size, { f = 'sans', w = 0, al = 'left', a = 1, c = null, halo = 0, ls = 0, max = 0 } = {}) {
-        if (a <= .003 || s == null || s === '' || size * wide / W < (o.least || 0)) return 0; s = String(s); g.font = GW.font(f, size, w); need(g.font, s); if ('letterSpacing' in g) g.letterSpacing = ls ? ls + 'px' : '0px'; let m = g.measureText(s).width; if (max && m > max) { size *= max / m; g.font = GW.font(f, size, w); m = max; }
+        if (a <= .003 || s == null || s === '' || size * wide / W < (o.least || 0)) return 0; s = String(s); if (data && !odd && /undefined|NaN/.test(s)) odd = s; g.font = GW.font(f, size, w); need(g.font, s); if ('letterSpacing' in g) g.letterSpacing = ls ? ls + 'px' : '0px'; let m = g.measureText(s).width; if (max && m > max) { size *= max / m; g.font = GW.font(f, size, w); m = max; }
         g.globalAlpha = clamp(a); g.textAlign = al === 'mid' ? 'center' : al; g.textBaseline = 'alphabetic'; if (halo) { g.lineJoin = 'round'; g.lineWidth = halo * 2; g.strokeStyle = GW.css(S._c.bg); g.strokeText(s, x, y); } g.fillStyle = GW.css(c || S._c.fg); g.fillText(s, x, y); g.globalAlpha = 1;
         const x0 = al === 'right' ? x - m : al === 'mid' || al === 'center' ? x - m / 2 : x; T.words.push({ s, x: x0, y: y - size * .86, w: m, h: size * 1.08, size, a, at: [x, y], o: { f, w, al, c, halo, ls, max } }); return m;
       },
@@ -171,8 +202,11 @@ void main(){ float d=sq==1?max(abs(v.x),abs(v.y))-R:length(v)-R, a=A*clamp(.5-d/
       cloud(n, fill) { const c = M.cloud(n, fill); clouds.push(c); return c; },
       col: {},
     };
-    function faces() { const c = GW.FACE[T.face]; S._c = c; for (const k in c) S.col[k] = GW.rgb(c[k]); }
-    function build() { clouds.splice(0).forEach(c => c.free()); faces(); S.seed = T.seed; S.rng = GW.rng(T.seed); const D = data || (F.sample ? F.sample(T.params, GW, GW.rng(T.seed)) : null); T.data = D; scene = F.build(S, T.params, D); T.beats = scene.beats; last.b = -1; if (T.b >= T.beats.length) T.b = T.beats.length - 1; }
+    function faces() { const c = GW.FACE[T.face]; if (!c) throw new Error(`face 只有 'black' 和 'paper' 两种，这里写的是 '${T.face}'`); S._c = c; for (const k in c) S.col[k] = GW.rgb(c[k]); }
+    // 画法自己报的错，话已经说清楚了。浏览器报的是一句英文，前面加一句从哪里查起
+    function build() { try { make(); oops(host); } catch (e) { if (data && e.constructor !== Error) e = new Error(`${F.zh}（${o.field}）的 data 多半少了一样，或者写错了地方。对着 kit/fields/${o.field}.md 里「数据怎么给」查一遍。浏览器报的是 ${e.message}`, { cause: e }); oops(host, e.message); throw e; } }
+    function rebuild() { try { build(); } catch { } }                                     // 字体到了、显卡画布被收走，自己重排的。参数正拨过了头的，话还写在画上，不往外抛
+    function make() { clouds.splice(0).forEach(c => c.free()); faces(); S.seed = T.seed; S.rng = GW.rng(T.seed); if (data && !neat) { holes(data); let d = data; vague = ''; for (const p of F.nums || []) d = plain(d, p, s => { vague = vague || s; }); neat = d; } const D = data ? neat : F.sample ? F.sample(T.params, GW, GW.rng(T.seed)) : null; T.data = D; odd = ''; let now; try { now = F.build(S, T.params, D); } catch (e) { throw vague && e.constructor !== Error ? new Error(vague) : e; } if (vague) throw new Error(vague); scene = now; T.beats = scene.beats; last.b = -1; if (T.b >= T.beats.length) T.b = T.beats.length - 1; }
     function size() { const r = host.getBoundingClientRect(); wide = r.width || 960; const k = clamp((r.width || 960) / W * (root.devicePixelRatio || 1), .25, 2); if (o.k) K = o.k; else if (Math.abs(k - K) > .001 || cv.width !== Math.round(W * K)) K = k; else return false; for (const c of [cv, top]) { c.width = Math.round(W * K); c.height = Math.round(H * K); } return true; }
     // 按得早了，画法自己接不上的（第 0 毫秒和按下去之前那一张对不上），拿之前那一张垫着，260 毫秒化开
     const MELT = 260; let hold = null; const freeze = () => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const x = c.getContext('2d'); x.drawImage(cv, 0, 0); x.drawImage(top, 0, 0); return c; };
@@ -185,13 +219,13 @@ void main(){ float d=sq==1?max(abs(v.x),abs(v.y))-R:length(v)-R, a=A*clamp(.5-d/
       if (b && t < FADE && !hold && !T.clean.has(b)) { if (last.b !== b - 1 || last.t !== fr) { paint(b - 1, fr, b > 1 ? T.beats[b - 2].ms : 0); last = { b: b - 1, t: fr, w: T.words.slice() }; } old = last.w; }
       paint(b, t, fr); if (old) { const now = T.words.slice(), u = 1 - GW.smooth(0, FADE, t); for (const w of old) if (!now.some(v => (v.s === w.s && Math.abs(v.y - w.y) < 3 && Math.abs(v.x - w.x) < 3) || (v.size === w.size && v.o.f === w.o.f && Math.abs(v.at[1] - w.at[1]) < 3 && (v.s === w.s ? Math.abs(v.at[0] - w.at[0]) < 160 : Math.abs(v.at[0] - w.at[0]) < 3)))) S.text(w.s, w.at[0], w.at[1], w.size, { ...w.o, a: w.a * u }); }
       else last = { b, t, w: T.words.slice() };
-      M.flush(); if (hold) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1 - GW.smooth(0, MELT, t); g.drawImage(hold, 0, 0); g.globalAlpha = 1; } T.t = t; js.push(performance.now() - a); if (js.length > 900) js.shift();
+      M.flush(); if (hold) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1 - GW.smooth(0, MELT, t); g.drawImage(hold, 0, 0); g.globalAlpha = 1; } T.t = t; if (odd && odd !== '1') { let own = false; try { own = /undefined|NaN/.test(JSON.stringify(data)); } catch { } if (!own) oops(host, `有一行字写成了「${odd.slice(0, 24)}」，多半是 data 里少写了一样，或者有个数没写对。对着 kit/fields/${o.field}.md 里「数据怎么给」查一遍`); odd = '1'; } js.push(performance.now() - a); if (js.length > 900) js.shift();
     }
     const label = () => host.setAttribute('aria-label', `${F.zh}：${F.says}（第 ${T.b + 1} 拍，${T.beats[T.b].zh || ''}）`);
     const quiet = () => T.still || RM.matches;
 
     function rest() { stop(); draw(T.b, T.beats[T.b].ms, from); }
-    function stop() { cancelAnimationFrame(raf); raf = 0; T.playing = false; }
+    let halt = 0; function stop() { cancelAnimationFrame(raf); raf = 0; T.playing = false; halt = 0; }           // halt：参数拨过了头、画停住的那一刻，是在放（2）还是在循环（1）。拨回来，从那一刻接着放
     function tick(now) {
       if (dead) return; if (lastRaf) { gaps.push(now - lastRaf); if (gaps.length > 900) gaps.shift(); } lastRaf = now; const B = T.beats[T.b], t = now - t0;
       if (t < B.ms) { draw(T.b, Math.max(0, t), from); raf = requestAnimationFrame(tick); return; }
@@ -212,8 +246,8 @@ void main(){ float d=sq==1?max(abs(v.x),abs(v.y))-R:length(v)-R, a=A*clamp(.5-d/
     T.cues = b => scene.cues ? scene.cues(b) || [] : [];
     T.clean = new Set();                                                                        // 这几拍不从自己的上一拍接过来（gw-show 跳着放、或者从半路进来），上一拍的字就不淡出了
     T.at = (b, t, fr) => { stop(); hold = null; S.froms.length = 0; if (fr != null) S.froms[b] = fr; T.b = b; from = fr == null ? null : fr; draw(b, t == null ? T.beats[b].ms : t, from); return T; };
-    T.set = p => { Object.assign(T.params, p); const on = !!raf, t = T.t; stop(); build(); draw(T.b, Math.min(t, T.beats[T.b].ms), null); if (on) { t0 = performance.now() - T.t; raf = requestAnimationFrame(tick); } return T; };
-    T.load = (d, p) => { data = d; if (p) Object.assign(T.params, p); stop(); build(); T.go(0); return T; };
+    T.set = p => { Object.assign(T.params, known(p)); const on = halt || (T.playing ? 2 : raf ? 1 : 0), t = T.t; stop(); halt = on; build(); halt = 0; draw(T.b, Math.min(t, T.beats[T.b].ms), null); if (on) { T.playing = on > 1; t0 = performance.now() - T.t; raf = requestAnimationFrame(tick); } return T; };
+    T.load = (d, p) => { Object.assign(T.params, known(p)); data = d; neat = null; vague = ''; if (p) T.first = { ...T.params }; stop(); build(); T.go(0); return T; };
     T.turnFace = f => { T.face = f; build(); draw(T.b, T.t, from); };
     T.png = (type = 'image/png', q) => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const x = c.getContext('2d'); x.drawImage(cv, 0, 0); x.drawImage(top, 0, 0); return c.toDataURL(type, q); };
     T.stat = () => { const f = a => a.length ? { mean: +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(2), max: +Math.max(...a).toFixed(2), n: a.length } : null; const r = { js: f(js), raf: f(gaps), drawn: M.drawn }; js = []; gaps = []; return r; };
@@ -228,9 +262,9 @@ void main(){ float d=sq==1?max(abs(v.x),abs(v.y))-R:length(v)-R, a=A*clamp(.5-d/
     const ro = new ResizeObserver(() => { if (size() && scene && !raf) again(); }); ro.observe(host);
     let io = null; if (root.IntersectionObserver) { io = new IntersectionObserver(L => { const v = L[L.length - 1].isIntersecting; if (v === seen) return; seen = v; if (seen && !raf && !quiet() && scene && T.beats[T.b].loop && T.t >= T.beats[T.b].ms) { t0 = performance.now() - T.t; lastRaf = 0; raf = requestAnimationFrame(tick); } }); io.observe(host); }
     RM.addEventListener('change', () => { if (quiet()) rest(); });
-    size(); build(); label(); draw(0, quiet() || !o.auto ? T.beats[0].ms : 0, null);
-    if (document.fonts && document.readyState !== 'complete') addEventListener('load', () => { if (dead || document.fonts.size === faces0) return; if (M.refont) M.refont(); build(); if (!raf) again(); }, { once: true });      // 字体的样式表来得比画面晚：来了再排一遍
-    if (document.fonts && document.fonts.ready) Promise.all([300, 500].map(w => document.fonts.load(`${w} 40px "Noto Serif SC"`, '观物 0123')).concat(document.fonts.load('400 40px "Noto Sans SC"', '观物'), document.fonts.load('400 40px "Geist Mono"', '0123'))).catch(() => { }).then(() => { if (!dead) { if (M.refont) M.refont(); build(); if (!raf) again(); } });
+    size(); try { build(); } catch (e) { T.destroy(); throw e; } label(); draw(0, quiet() || !o.auto ? T.beats[0].ms : 0, null);
+    if (document.fonts && document.readyState !== 'complete') addEventListener('load', () => { if (dead || document.fonts.size === faces0) return; if (M.refont) M.refont(); rebuild(); if (!raf) again(); }, { once: true });      // 字体的样式表来得比画面晚：来了再排一遍
+    if (document.fonts && document.fonts.ready) Promise.all([300, 500].map(w => document.fonts.load(`${w} 40px "Noto Serif SC"`, '观物 0123')).concat(document.fonts.load('400 40px "Noto Sans SC"', '观物'), document.fonts.load('400 40px "Geist Mono"', '0123'))).catch(() => { }).then(() => { if (!dead) { if (M.refont) M.refont(); rebuild(); if (!raf) again(); } });
     if (o.auto && !quiet()) start(null); else if (T.beats[0].loop && !quiet()) { t0 = performance.now() - T.beats[0].ms; raf = requestAnimationFrame(tick); }
     return T;
   };

@@ -41,6 +41,7 @@
     says: '很多条路一层一层走过去。挑一个终点，看得见是哪几条通到它',
     mark: '一根线＝一条记录从头走到尾的路',
     data: '{ routes: [[第一层在第几处, 第二层在第几处, …], …], nodes 每层几处, layers: [层名], starts: [起点名], ends: [终点名], one 先画哪一条, per 一根线＝几条, unit, from }　几百到一千条',
+    nums: ['routes.*.*', 'nodes', 'one', 'per'],
     params: {
       n: { v: 720, min: 120, max: 1000, step: 40, zh: '一共几条路', u: '条', kind: 'data' },
       layers: { v: 6, min: 3, max: 8, step: 1, zh: '走几层', u: '层', kind: 'data' },
@@ -55,11 +56,11 @@
     notData: ['线怎么弯', '同一层里谁先织', '灰的深浅（只为分得开一股一股）', '挑出来的那几条画得比别的粗', '亮点（只指方向：从左往右）', '每一处上下的先后（按编号排）'],
     sample,
     build(S, P, D) {
-      const { M, text, num, col } = S, R = D.routes, no = s => { throw new Error('bundle：' + s); };
+      const { M, text, num, col } = S, R = D.routes, no = s => { throw new Error('线束（bundle）：' + s); };
       if (!Array.isArray(R) || !R.length) no('routes 是空的，至少要有一条路');
       const n = R.length, K = R[0].length, G = K - 1, per = D.per || 1; let top = 0;
       if (K < 2) no('一条路至少走两层');
-      R.forEach((r, i) => { if (r.length !== K) no(`每条路走的层数要一样多：第 0 条走 ${K} 层，第 ${i} 条走 ${r.length} 层`); for (const v of r) { if (!(v >= 0) || v % 1) no(`第 ${i} 条里有「${v}」：每一层落在第几处，要写从 0 数起的整数`); if (v > top) top = v; } });
+      R.forEach((r, i) => { if (r.length !== K) no(`每条路走的层数要一样多：第 1 条走 ${K} 层，第 ${i + 1} 条走 ${r.length} 层`); for (const v of r) { if (!(v >= 0) || v % 1) no(`第 ${i + 1} 条里有「${v}」：每一层落在第几处，要写从 0 数起的整数`); if (v > top) top = v; } });
       const m = Math.max(D.nodes || 0, top + 1);
       if (D.one != null && !R[D.one]) no(`one 写的是第 ${D.one} 条，一共只有 ${n} 条（从 0 数起）`);
       if (D.layers && D.layers.length !== K) no(`层名给了 ${D.layers.length} 个，路走 ${K} 层`);

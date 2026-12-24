@@ -55,7 +55,7 @@
     const said = [['n', D.n], ['items', L && L.length], ['target 的坐标', spots && spots.length]].filter(d => d[1] != null), n = Math.round(said.length ? said[0][1] : P.n);
     for (const [k, v] of said) if (v !== said[0][1]) fail(`${said[0][0]} 是 ${fmt(said[0][1])} 笔，${k}是 ${fmt(v)} 个，对不上。一笔要有一个落的地方`);
     if (!(n >= 2)) fail(`笔数是 ${said.length ? said[0][1] : P.n}，至少要 2 笔`); if (n > MOST) fail(`${fmt(n)} 笔太多，最多 ${fmt(MOST)} 笔。先挑一部分，或者一笔当几条，写在 unit 里`);
-    if (spots) spots = spots.map((p, i) => { if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) fail(`target 第 ${i} 个坐标（从 0 数）不是两个数`); return [p[0], p[1], p[2] || 0]; });
+    if (spots) spots = spots.map((p, i) => { if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) fail(`target 第 ${i + 1} 个坐标不是两个数`); return [p[0], p[1], p[2] || 0]; });
     const one = D.one == null ? 0 : D.one; if (!(Number.isInteger(one) && one >= 0 && one < n)) fail(`one 是 ${one}，要在 0 到 ${fmt(n - 1)} 之间（从 0 数）`);
     return { n, one, spots, name: D.name || (L && L[one] && L[one].name) || '' };
   }
@@ -64,6 +64,7 @@
     zh: '群飞', en: 'Flock', face: 'black',
     says: '每一个只看身边几个，照几条简单的规则走，合起来就有了形状',
     mark: '一笔＝一条记录', data: '{ target: "观"（一个字）或 [[x, y], …], n 一共几笔（也可以给 items: [{ name, x, y }, …]，有几条就是几笔）, one: 第几笔要挑出来（从 0 数）, name: 那一笔叫什么, unit, rules: [三条规则的名字], from: 出处 }　2 到 24,000 笔',
+    nums: ['n', 'one', 'target.*.*', 'items.*.x', 'items.*.y'],
     params: {
       n: { v: 3600, min: 600, max: 24000, step: 200, zh: '一共几笔', u: '笔', kind: 'data' },
       sep: { v: 30, min: 18, max: 48, step: 1, zh: '分开：离多近就要让', u: '像素', kind: 'look' },

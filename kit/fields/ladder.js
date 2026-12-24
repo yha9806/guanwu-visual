@@ -39,6 +39,7 @@
     says: '一个大得没法想的数到底有多大：换成海报、足球场、湖、地球，一级一级退远了看',
     mark: '一格＝一个参照物（一张海报、一个足球场……）。一整堆的面积＝这一条记录的量',
     data: '{ what 量的是什么, per: 一个单位面积代表几（必给）, perUnit, unit:{ name, area }（不给就是平方毫米）, first:{ name, year, v }, rungs:[{ name, year, v, lo, hi, ref:{ name, w, h 或 area（平方米）, shape, from } }], from }　一到六级，小的在前，相邻两级至少差五倍',
+    nums: ['per', 'unit.area', 'first.v', 'rungs.*.v', 'rungs.*.lo', 'rungs.*.hi', 'rungs.*.ref.w', 'rungs.*.ref.h', 'rungs.*.ref.area'],
     params: {
       per: { v: 694895, min: 300000, max: 2200000, step: 5, zh: '一平方毫米代表几次（只管示例数据）', u: '次', kind: 'data' },
       fill: { v: 740, min: 520, max: 780, step: 10, zh: '一堆铺满有多高', u: '像素', kind: 'look' },
@@ -71,9 +72,10 @@
       // ---------- 数据不对就在这里说清楚，不画出一张坏的 ----------
       const wide = (s, size, f = 'sans', w = 0) => { S.g.font = GW.font(f, size, w); if ('letterSpacing' in S.g) S.g.letterSpacing = '0px'; return S.g.measureText(String(s)).width; }, fit = (s, list, f, w) => list.find(z => wide(s, z, f, w) <= SIDE) || 0;
       if (!(per > 0) || !Number.isFinite(per)) stop(`${per == null ? '没有给 per' : `per 是 ${per}，要是一个大于 0 的数`}。在数据里写 per：1 ${unit.name}代表几${D.perUnit || '个'}，例如「1 平方米站 4 个人」就写 per: 4, unit: { name: '平方米', area: 1 }。不给就没法把数换成面积`);
-      if (!D.first || !(D.first.v > 0)) stop('first 要给一个大于 0 的 v'); if (!D.rungs || !D.rungs.length) stop('rungs 是空的，至少要一级'); if (D.rungs.length > 6) stop(`最多六级，这里给了 ${D.rungs.length} 级，挑几级留下`); if (wide(D.from || '', 22) > 1000) stop('from（出处）太长，一行放不下');
+      if (!unit.name || !(unit.area > 0)) stop("unit 要写 name 和 area：叫什么，合多少平方米。例如 { name: '平方厘米', area: 1e-4 }");
+      if (!D.first || !(D.first.v > 0)) stop('first 要给一个大于 0 的 v'); if (!D.first.name) stop('first 没有写 name'); if (!D.rungs || !D.rungs.length) stop('rungs 是空的，至少要一级'); if (D.rungs.length > 6) stop(`最多六级，这里给了 ${D.rungs.length} 级，挑几级留下`); if (wide(D.from || '', 22) > 1000) stop('from（出处）太长，一行放不下');
       D.rungs.forEach((r, i) => {
-        const p = i ? D.rungs[i - 1] : D.first, f = r.ref || {}; if (!(r.v > 0)) stop(`「${r.name}」的 v 要大于 0`); if (r.v / p.v < 5) stop(`「${r.name}」只有「${p.name}」的 ${+(r.v / p.v).toPrecision(2)} 倍。小的放前面，相邻两级至少差五倍，不然红的那一堆会盖住新的`);
+        const p = i ? D.rungs[i - 1] : D.first, f = r.ref || {}; if (!r.name) stop(`rungs 第 ${i + 1} 项没有写 name`); if (!(r.v > 0)) stop(`「${r.name}」的 v 要大于 0`); if (r.v / p.v < 5) stop(`「${r.name}」只有「${p.name}」的 ${+(r.v / p.v).toPrecision(2)} 倍。小的放前面，相邻两级至少差五倍，不然红的那一堆会盖住新的`);
         if (!(f.area > 0) && !(f.w > 0 && f.h > 0)) stop(`「${r.name}」的参照物要给 area，或者 w 和 h（都用米）`); if (f.shape && !SHAPES[f.shape]) stop(`没有「${f.shape}」这种样子，只有 ${Object.keys(SHAPES).join('、')}`); if (f.shape === 'lake' && !(f.area > 0)) stop('lake 要给 area（平方米）');
       });
       for (const r of [D.first, ...D.rungs]) if (!fit(r.name, [28], 'serif', 500)) stop(`名字「${r.name}」太长，28 号也放不下，最多十五个字上下`); for (const r of D.rungs) { if (!fit(r.ref.name, [28])) stop(`参照物的名字「${r.ref.name}」太长，28 号也放不下`); if (wide(`${D.from || ''}　${r.ref.from || ''}`, 22) > 1728) stop(`「${r.name}」那一级的出处太长，一行放不下`); }

@@ -35,6 +35,7 @@
     says: '同一样东西给两半人，一半变差、一半可能变好：各差多少，哪一边还说不准',
     mark: '一个点＝一个人（人多时一个点代表几个人，写在画面上）',
     data: '{ who, mw 量词, has 拿到什么, what 比的是哪一个量, unit 效应的单位, halves: [{ name, b 效应, ci: [低, 高], n: [没拿到几个, 拿到几个] }, 另一半], from, none 没拿到的怎么叫, level 区间是百分之几, say: [低, 高, 可能]（可省） }　几个到几万人。一组超过 400 个点就自动改成一个点代表几个人',
+    nums: ['halves.*.b', 'halves.*.ci.*', 'halves.*.n.*'],
     params: {
       per: { v: 1, min: 1, max: 10, step: 1, zh: '一个点代表几个人', u: '个', kind: 'data' },
       fill: { v: 1, min: .6, max: 1, step: .05, zh: '尺子放多大（1＝用满高度）', u: '倍', kind: 'look' },
@@ -59,8 +60,9 @@
     }),
 
     build(S, P, D) {
-      const { M, text, num, col } = S, say = D.say || ['低', '高', '可能'], mw = D.mw || '个', rng = S.rng, stop = s => { throw new Error('split：' + s); };
+      const { M, text, num, col } = S, say = D.say || ['低', '高', '可能'], mw = D.mw || '个', rng = S.rng, stop = s => { throw new Error('两半（split）：' + s); };
       // 先看数据给对没有，不对就说清楚哪里不对
+      const lack = [['who', '这些人叫什么，比如 学生'], ['has', '拿到了什么，比如 上了课']].filter(([k]) => !D[k]).map(([k, s]) => `${k}（${s}）`); if (lack.length) stop('还缺 ' + lack.join('、'));      // 这两个字要印在屏上
       if (!Array.isArray(D.halves) || D.halves.length !== 2) stop('halves 要正好两项，一半一项');
       D.halves.forEach((h, j) => {
         const w = `第 ${j + 1} 半「${h.name || ''}」`; if (!h.name) stop(w + '没有名字'); if (!Number.isFinite(h.b)) stop(w + '的 b（差多少）不是数');

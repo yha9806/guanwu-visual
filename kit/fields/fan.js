@@ -63,12 +63,12 @@
   const tidy = a => { const u = [...new Set(a)]; if (u.every(v => typeof v === 'number')) u.sort((x, y) => x - y); const m = new Map(u.map((v, i) => [v, i])); return { keys: u, of: a.map(v => m.get(v)) }; };
   // 经纬度：一经度比一纬度短，越往两极差得越多，直接放进去方向就偏了。用墨卡托（Mercator）铺平，往哪边走是对的。长短再照纬度缩回去
   function flat(L) {
-    const R = Math.PI / 180, K = new Float32Array(L.length); return { K, L: L.map((p, i) => { const q = new Array(p.length); let x = +p[0]; for (let k = 0; k < p.length; k += 2) { const la = +p[k + 1]; if (Math.abs(la) > 85 || Math.abs(p[k]) > 360) fail(`geo 开着，第 ${i} 条写的是 ${p[k]}, ${p[k + 1]}。要先写经度、再写纬度，纬度在 85 度以内`); let d = p[k] - x; d -= 360 * Math.round(d / 360); x += d; q[k] = x; q[k + 1] = Math.log(Math.tan(Math.PI / 4 + la * R / 2)) / R; } K[i] = Math.cos((+p[1] + +p[p.length - 1]) / 2 * R); return q; }) };
+    const R = Math.PI / 180, K = new Float32Array(L.length); return { K, L: L.map((p, i) => { const q = new Array(p.length); let x = +p[0]; for (let k = 0; k < p.length; k += 2) { const la = +p[k + 1]; if (Math.abs(la) > 85 || Math.abs(p[k]) > 360) fail(`geo 开着，第 ${i + 1} 条写的是 ${p[k]}, ${p[k + 1]}。要先写经度、再写纬度，纬度在 85 度以内`); let d = p[k] - x; d -= 360 * Math.round(d / 360); x += d; q[k] = x; q[k + 1] = Math.log(Math.tan(Math.PI / 4 + la * R / 2)) / R; } K[i] = Math.cos((+p[1] + +p[p.length - 1]) / 2 * R); return q; }) };
   }
   function table(D) {
     if (!D || !(Array.isArray(D.lines) || Array.isArray(D.vecs))) fail('没有数据。要给 lines: [{ p: [x, y, x, y, …] }] 或 vecs: [[dx, dy], …]');
     let L = D.lines ? D.lines.map(l => l.p || l) : D.vecs.map(v => [0, 0, v[0], v[1]]), K = null; const n = L.length; if (!n) fail('一条线也没有'); if (n > LIMIT) fail(`有 ${fmt(n)} 条，最多收 ${fmt(LIMIT)} 条。先抽一部分，并在 from 里写明抽了几成`);
-    L.forEach((p, i) => { if (!p || p.length < 4 || p.length % 2) fail(`第 ${i} 条的 p 要成对，至少两个点`); for (let k = 0; k < p.length; k++) if (!Number.isFinite(+p[k])) fail(`第 ${i} 条的第 ${k} 个数是 ${p[k]}`); });
+    L.forEach((p, i) => { if (!p || p.length < 4 || p.length % 2) fail(`第 ${i + 1} 条的 p 要成对，至少两个点`); for (let k = 0; k < p.length; k++) if (!Number.isFinite(+p[k])) fail(`第 ${i + 1} 条的第 ${k + 1} 个数是 ${p[k]}`); });
     for (const k of ['groups', 'sheets']) if (D[k] && D[k].length !== n) fail(`${k} 有 ${D[k].length} 个，线有 ${n} 条，要一样多`);
     const one = D.one == null ? 0 : D.one; if (!L[one]) fail(`one 写的是第 ${one} 条，没有这一条（从 0 数，一共 ${n} 条）`);
     if (D.dirs && !(Array.isArray(D.dirs) && D.dirs.length >= 3 && D.dirs.length <= 16)) fail('dirs 要写成一串名字，3 到 16 个，从正右开始，顺着钟走');
@@ -102,6 +102,7 @@
     says: '很多条从各处来的线，挪到同一个起点，往哪边偏、偏多少就看出来了',
     mark: '一根线＝一条记录（一笔、一次迁徙、一阵风），从起点画到终点',
     data: '{ lines: [{ p: [x, y, x, y, …] }, …] 或 vecs: [[dx, dy], …], one 哪一条是红的, geo 是经纬度, up 纵轴往上为正, groups 每条属于哪一类, names 类名, sheets 每条在第几张上, sheetUnit, dirs 方向自己取名（几个名字就分几个方向）, unit, from }　几十到两万四千条',
+    nums: ['lines.*.p.*', 'lines.*.*', 'vecs.*.*', 'one'],
     params: {
       n: { v: 2400, min: 600, max: 18000, step: 600, zh: '示例画几笔', u: '笔', kind: 'data' },
       dirs: { v: 8, min: 4, max: 16, step: 4, zh: '分几个方向数', u: '个', kind: 'data' },

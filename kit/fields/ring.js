@@ -10,6 +10,7 @@
     zh: '年轮', en: 'Tree rings', face: 'paper',
     says: '一年一圈往外长，哪年多哪年少看圈的宽窄。挑出一年剥下来拉直，数得清那年有多少',
     mark: '一圈＝一年。推近了，一道线代表同样多个，几个写在画面上', data: '{ years: [[年, 数], …], mark: 哪一年是红的, name: 那一年叫什么, unit, from }　年份要连着，从早到晚，12—120 年。数不小于 0，红的那一年要大于 0',
+    nums: ['years.*.*', 'mark'],
     params: {
       per: { v: 1, min: 1, max: 10, step: 1, zh: '一道线代表几个', u: '个', kind: 'data' },
       dec: { v: 10, min: 5, max: 25, step: 5, zh: '隔几年一道粗线', u: '年', kind: 'data' },
@@ -25,7 +26,7 @@
     sample: (P, GW, rng) => { let z = 0; const years = []; for (let i = 0; i < 76; i++) { z = .62 * z + .34 * GW.gauss(rng); years.push([1950 + i, Math.max(6, Math.round((24 + i * .3) * Math.exp(z)))]); } return { years, mark: 1984, name: '出生那年', unit: '件', from: '示例数据' }; },
     build(S, P, D) {
       const { M, text, num, col } = S, Y = D.years, n = Y.length, m = Y.findIndex(y => y[0] === D.mark), unit = D.unit || '个';
-      if (n < 12) throw new Error(`年轮（ring）要十二年以上，现在只有 ${n} 年。两三个数换葵盘（disc），再多几个就画折线`); Y.forEach((y, i) => { if (!(y[1] >= 0)) throw new Error(`ring：${y[0]} 年的数不对`); if (i && y[0] !== Y[i - 1][0] + 1) throw new Error(`ring：${Y[i - 1][0]} 后面接的是 ${y[0]}，年份要连着。没有数的年不能跳过去`); }); if (m < 0) throw new Error(`ring：years 里没有 ${D.mark} 年`); if (!(Y[m][1] > 0)) throw new Error('ring：红的那一年是 0，没有圈可剥'); if (!(Y[0][1] > 0)) throw new Error('ring：第一年是 0，正中没有东西，从有数的那年开始');
+      if (n < 12) throw new Error(`年轮（ring）要十二年以上，现在只有 ${n} 年。两三个数换葵盘（disc），再多几个就画折线`); Y.forEach((y, i) => { if (!Array.isArray(y) || y.length !== 2) throw new Error(`年轮（ring）：years 第 ${i + 1} 项要写成 [年, 数]，两个数。数里不写逗号，1,250 写成 1250`); if (!(y[1] >= 0)) throw new Error(`年轮（ring）：${y[0]} 年的数是 ${y[1]}，要写不小于 0 的数`); if (i && y[0] !== Y[i - 1][0] + 1) throw new Error(`年轮（ring）：${Y[i - 1][0]} 后面接的是 ${y[0]}，年份要连着。没有数的年不能跳过去`); }); if (m < 0) throw new Error(`年轮（ring）：${D.mark == null ? '没有写 mark。哪一年画成红的' : `years 里没有 ${D.mark} 年`}`); if (!(Y[m][1] > 0)) throw new Error('年轮（ring）：红的那一年是 0，没有圈可剥'); if (!(Y[0][1] > 0)) throw new Error('年轮（ring）：第一年是 0，正中没有东西，从有数的那年开始');
       // 尺子只有一把：半径上一个单位＝一个
       const cum = [0]; Y.forEach(y => cum.push(cum[cum.length - 1] + y[1])); let per = P.per, z = 0; while (Math.max(Y[m][1], Y[0][1]) / per > MOST) per = P.per * [2, 5, 10][z % 3] * Math.pow(10, Math.floor(z++ / 3));          // 一圈超过 120 道就数不清：一道线多代表几个，屏上跟着写
       const N = cum[n], L = Y.map(y => Math.ceil(y[1] / per - 1e-9)), w = Y[m][1], mid = (j, i) => (i * per + Math.min(Y[j][1], (i + 1) * per)) / 2, full = (j, i) => clamp(Y[j][1] / per - i) < .999 ? .45 : 1,          // 第 j 年第 i 道线在圈里多深。末了不满一道的，画淡

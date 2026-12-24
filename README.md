@@ -110,7 +110,7 @@ InstrumentSerif-Italic.ttf
 
 - 屏上写着「示例数据」的，都是编的或者程序造的，不代表任何一次调查。`kit/fields/` 的说明里也用这四个字，那里指画法自带的那一份，有真有编，看屏上写的是什么。
 - 屏上写着别人的出处的，用的是公开的数，出处和许可在 [`CREDITS.md`](CREDITS.md)。拿出去用，把出处一起放上屏。
-- 代码用 MIT 许可（[`LICENSE`](LICENSE)）。文字和图用 CC BY 4.0（[`LICENSE-docs.md`](LICENSE-docs.md)）：可以用、可以改，写上出处。
+- 代码用 MIT 许可（[`LICENSE`](https://github.com/yha9806/guanwu-visual/blob/main/LICENSE)）。文字和图用 CC BY 4.0（[`LICENSE-docs.md`](LICENSE-docs.md)）：可以用、可以改，写上出处。
 
 ---
 

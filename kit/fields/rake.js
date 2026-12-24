@@ -51,6 +51,7 @@
     zh: '侧光', en: 'Raking light', face: 'black',
     says: '东西没变，换一盏灯，就露出原来看不见的',
     mark: '一个点＝面上一小块', data: '{ word: "观" } 自己刻一个字。或 { w, h, z: [w×h 个高度，一行接一行，从左上角起], step: 一格多宽（和高度同一个单位）, from }，最少 800 格，几千格以上才好看。一行多于 220 格就自动并格',
+    nums: ['w', 'h', 'step', 'z.*'],
     params: {
       word: { v: 0, min: 0, max: WORDS.length - 1, step: 1, zh: '刻哪个字', names: [...WORDS], u: '', kind: 'data' },
       cols: { v: 180, min: 120, max: 220, step: 10, zh: '一行几个点', u: '个', kind: 'data' },

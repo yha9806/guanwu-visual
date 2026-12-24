@@ -31,6 +31,7 @@
     says: '一堆混在一起的东西，按一条规则分开：哪一类多、哪一类没有、哪几个说不准',
     mark: '一格＝一笔（一条记录）',
     data: '{ items: [{ p: [[x, y], …] 这一笔的样子和它原来在哪（没有样子就给 x、y：画成方块，从那里起步）, c: 第几类（从 0 数，−1 放不进去，不写就按方向自己分）}], kinds: [类名], rule: 规则叫什么, one: 第几个是红的, unit, unsure, from }　几十到几千条，五到十类。最多的一类过 200 条，rows 用 6—8',
+    nums: ['items.*.c', 'items.*.x', 'items.*.y', 'items.*.p.*.*', 'one'],
     params: {
       lean: { v: 22.5, min: 16, max: 30, step: .5, zh: '歪几度以内还算横、算竖', u: '度', kind: 'data' },
       tol: { v: 9, min: 2, max: 12, step: .5, zh: '离分界几度以内算说不准', u: '度', kind: 'data' },
@@ -48,12 +49,12 @@
       const { M, text, num, col } = S, n = D.items.length, kinds = D.kinds || KIND, K = kinds.length, one = D.one == null ? -1 : D.one;
       const stop = why => { throw new Error('进抽屉：' + why); };                                       // 数据不对就在这里停，不画一张错的
       if (!n) stop('items 是空的，至少要一条'); if (n > 60000) stop(`${fmt(n)} 条太多，最多 60,000 条。先并一并，一格＝几条，写在 unit 里`); if (K > 14) stop(`${K} 类太多，最多 14 类。少的几类并成「其他」`);
-      if (one !== -1 && !(Number.isInteger(one) && one >= 0 && one < n)) stop(`one 是 ${one}，要在 0 到 ${n - 1} 之间`);
+      if (one !== -1 && !(Number.isInteger(one) && one >= 0 && one < n)) stop(`one 是 ${one}，要在 0 到 ${n - 1} 之间（从 0 数）`);
       const has = D.items.filter(d => d.p && d.p.length > 1).length; if (has && has < n) stop(`${n} 条里只有 ${has} 条给了 p。要给就每条都给，每条至少两个点`);
-      const seat = has ? 0 : D.items.filter(d => d.x != null || d.y != null).length; if (seat && seat < n) stop(`${n} 条里只有 ${seat} 条给了 x、y。要给就每条都给`); if (seat) D.items.forEach((d, i) => { if (!Number.isFinite(d.x) || !Number.isFinite(d.y)) stop(`第 ${i} 条的 x、y 要是两个数`); });
+      const seat = has ? 0 : D.items.filter(d => d.x != null || d.y != null).length; if (seat && seat < n) stop(`${n} 条里只有 ${seat} 条给了 x、y。要给就每条都给`); if (seat) D.items.forEach((d, i) => { if (!Number.isFinite(d.x) || !Number.isFinite(d.y)) stop(`第 ${i + 1} 条的 x、y 要是两个数`); });
       D.items.forEach((d, i) => {
-        if (d.c == null ? !has : !(Number.isInteger(d.c) && d.c >= -1 && d.c < K)) stop(`第 ${i} 条的 c 是 ${d.c}。要写 0 到 ${K - 1}，放不进去的写 −1`); if (d.c == null && K !== KIND.length) stop(`第 ${i} 条没有 c，自己分只会分成 ${KIND.join('、')} 五类，kinds 却有 ${K} 个`);
-        if (has && !d.p.every(q => Number.isFinite(q[0]) && Number.isFinite(q[1]))) stop(`第 ${i} 条的 p 里有不是数的`);
+        if (d.c == null ? !has : !(Number.isInteger(d.c) && d.c >= -1 && d.c < K)) stop(`第 ${i + 1} 条的 c 是 ${d.c}。要写 0 到 ${K - 1}，放不进去的写 −1`); if (d.c == null && K !== KIND.length) stop(`第 ${i + 1} 条没有 c，自己分只会分成 ${KIND.join('、')} 五类，kinds 却有 ${K} 个`);
+        if (has && !d.p.every(q => Number.isFinite(q[0]) && Number.isFinite(q[1]))) stop(`第 ${i + 1} 条的 p 里有不是数的`);
       });
 
       // ---------- 版面（像素） ----------

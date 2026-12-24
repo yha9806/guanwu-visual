@@ -117,6 +117,7 @@
     says: '这一个，装在多少个这样的里面。每一个又换成多少个别的',
     mark: '一格＝一个。散开以后，一点＝换成的那种东西一个',
     data: '{ one: { name, unit, cell, cells 或 cols、rows, i }, levels: [{ name, n, unit, cols, gap, pre, from }, …], into: { k 或 n, name, unit, via, pre, form: \'city\', from }, from }　一到四级，n 是一共几个，一级比一级多。into 可以不给',
+    nums: ['one.cells', 'one.cols', 'one.rows', 'one.i', 'levels.*.n', 'levels.*.cols', 'levels.*.gap', 'into.k', 'into.n'],
     params: {
       double: { v: 1500, min: 1000, max: 3000, step: 100, zh: '退远一倍用多久', u: '毫秒', kind: 'time' },
       rest: { v: 1200, min: 400, max: 3000, step: 100, zh: '每一级停稳多久', u: '毫秒', kind: 'time' },

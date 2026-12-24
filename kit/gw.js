@@ -84,6 +84,8 @@
 
   // ---------- 数怎么写 ----------
   GW.fmt = (n, d = 0) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  // 照原样写：1.5 就是 1.5，整数加逗号。算出来的一长串小数（65.33333）只留三位有效数字。tail 是小数点后面有几位
+  GW.asis = n => { n = +n; const s = String(n), d = /e-/.test(s) ? 9 : (s.split('.')[1] || '').length; return n.toLocaleString('en-US', { maximumFractionDigits: d <= 3 ? d : Math.max(0, Math.min(12, 2 - Math.floor(Math.log10(Math.abs(n))))) }); }; GW.tail = n => (GW.asis(n).split('.')[1] || '').length;
   GW.cn = n => { const a = Math.abs(n), [k, u] = a >= 1e12 ? [1e12, '万亿'] : a >= 1e8 ? [1e8, '亿'] : a >= 1e4 ? [1e4, '万'] : [1, '']; const v = n / k; return [u ? (Math.abs(v) >= 100 ? GW.fmt(v) : String(+v.toFixed(1))) : GW.fmt(n), u]; };   // → ['15.4', '亿']
   // 换成身边的尺子。哪几把查得到原文、哪两把是自己定的约数，写在 rulers.tsv
   GW.RULERS = {

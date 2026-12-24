@@ -42,6 +42,7 @@
     zh: '翻倍', en: 'Doubling hops', face: 'paper',
     says: '每翻一倍要等多久：弧有多宽就等了多少天，弧变窄就是翻得越来越快',
     mark: '一道弧＝翻一倍等的那段日子。一个实点＝一条量过的记录。一块＝起点那么多', data: '{ points: [{ date: "2023-03-14", v, name }]（3 条以上，最早那条当起点，v 大于 0）, title, unit: "一块＝什么", fit: { days, lo, hi }（可省）, from }',
+    nums: ['points.*.v', 'fit.days', 'fit.lo', 'fit.hi'],
     params: {
       fold: { v: 2, min: 2, max: 4, step: 1, zh: '翻到几倍算跳一次', u: '倍', kind: 'data' },
       merge: { v: 0, min: 0, max: 2, step: 1, zh: '块多的那几堆并几回大块', u: '回', kind: 'data' },
@@ -58,14 +59,14 @@
 
       // ---------- 数据：画不好的在这里拦下，说清楚怎么改 ----------
       if (raw.length < 2) stop(`points 只有 ${raw.length} 条，至少要两条`);
-      raw.forEach((p, i) => { if (!Number.isFinite(day(p.date))) stop(`第 ${i + 1} 条的日期读不懂：${p.date}。要写成 2023-03-14 这样`); if (!(p.v > 0 && p.v < Infinity)) stop(`第 ${i + 1} 条（${p.name || p.date}）的 v 是 ${p.v}，要大于 0，不然算不出翻了几倍`); });
+      raw.forEach((p, i) => { if (typeof p.date === 'number') stop(`第 ${i + 1} 条的 date 没有带引号，电脑会当成减法算。写成 '2023-03-14'，只知道年份的写 '2023'`); if (!Number.isFinite(day(p.date))) stop(`第 ${i + 1} 条的日期读不懂：${p.date}。要写成 '2023-03-14' 这样`); if (!(p.v > 0 && p.v < Infinity)) stop(`第 ${i + 1} 条（${p.name || p.date}）的 v 是 ${p.v}，要大于 0，不然算不出翻了几倍`); });
       const base = raw.reduce((m, p) => Math.min(m, day(p.date)), Infinity), PT = raw.map(p => ({ ...p, d: day(p.date) - base, land: false })).sort((a, b) => a.d - b.d), END = PT[PT.length - 1].d, PX = (AX1 - AX0) / END;
       if (!(END > 0)) stop('所有的记录都在同一天，没有等的日子可画');
       const best = []; for (const p of PT) { const q = best[best.length - 1]; if (!q || q.d < p.d) best.push(p); else if (p.v > q.v) best[best.length - 1] = p; }
       const L = hops(best, f), H = L.slice(1).map((b, i) => ({ a: L[i], b, days: b.d - L[i].d, solid: L[i].real && b.real })), nH = H.length, last = nH - 1;
       if (!nH) stop(`最高的一条只到起点的 ${(Math.max(...best.map(p => p.v)) / best[0].v).toFixed(1)} 倍，还没有到 ${f} 倍。直接写数，或用葵盘（disc）`);
       for (const l of L) if (l.real) l.p.land = true;
-      const FIT = D.fit ? D.fit.days * Math.log2(f) : 0; if (D.fit && !(FIT > 0)) stop('fit.days 要大于 0'); const nF = FIT ? Math.floor(END / FIT + 1e-9) : 0;      // 拟合一倍的日子比整条轴还长，就没有整道的弧可画，不出那一拍
+      const FIT = D.fit ? D.fit.days * Math.log2(f) : 0; if (D.fit && !(FIT > 0)) stop('fit.days 要大于 0'); if (D.fit && (D.fit.lo == null) !== (D.fit.hi == null)) stop('fit 的 lo 和 hi 要成对给'); const nF = FIT ? Math.floor(END / FIT + 1e-9) : 0;      // 拟合一倍的日子比整条轴还长，就没有整道的弧可画，不出那一拍
 
       // ---------- 字：太长的先缩，缩到 28 号还放不下就截断 ----------
       const wide = (s, size, fam = 'sans') => { g.font = GW.font(fam, size); return g.measureText(s).width; }, cut = (s, size, max) => { s = String(s || ''); if (wide(s, 28) <= max) return s; while (s && wide(s + '…', 28) > max) s = s.slice(0, -1); return s + '…'; };

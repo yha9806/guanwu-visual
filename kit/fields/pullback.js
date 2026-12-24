@@ -83,6 +83,7 @@
     says: '一条记录是什么样，全部一共有多少，其中一类占多少，合起来是什么样，再回到那一条',
     mark: '一格＝一条记录。退远以后一个点＝一条记录',
     data: '{ rows: [{ when: 日期或年份, cat: 类别, name: 名字 }], unit, pick, one, marks, band, regroup, end, from }　按先后排好，12 到 20,000 条。end 停在哪：one 总观以后认回那一条（不写就是它）、all 停在总观、kinds 停在按类排开',
+    nums: ['one'],
     params: {
       near: { v: 700, min: 580, max: 760, step: 10, zh: '一开始那一格多大', u: '像素', kind: 'look', see: [0, 1] },            // 不能再小：小于 577，左右两格也整个露出来，第一拍就不是「1」了
       pull: { v: 1700, min: 900, max: 2400, step: 50, zh: '每退远一倍用多久', u: '毫秒', kind: 'time' },
