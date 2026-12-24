@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的第一张</title>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;500&family=Noto+Sans+SC:wght@400;500&family=Geist+Mono:wght@400&display=swap">   <!-- 字体从谷歌取。取不到就用电脑里的字，照样能放 -->
+<style>
+  html, body { margin: 0; height: 100%; background: #060708; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  #s { width: min(100vw, 177.78vh); }                       /* 16:9，窗口多大就多大 */
+</style>
+</head>
+<body>
+<div id="s"></div>
+<script>
+// 出错的时候，把原因写在屏幕上。这一段不用改
+function 出错(话) { if (出错.过) return; 出错.过 = true; document.body.style.cssText = 'display:block;background:#efede7;color:#1a1a18;overflow:auto'; document.body.innerHTML = '<p style="font:28px/1.8 sans-serif;max-width:26em;margin:12vh auto;padding:0 1em;white-space:pre-wrap"></p>'; document.body.firstChild.textContent = '画不出来。\n' + 话 + '\n\n改完存盘，回到这里刷新。'; }
+onerror = (话, 哪页, 行) => { 出错(/Script error/.test(话) ? '有一个文件没有读到，或者里面写错了。看看 kit 文件夹在不在，有没有改过。' : '第 ' + 行 + ' 行附近写错了，多半是少了引号、逗号，或者表两头的 `，也可能用了中文标点。\n' + 话); };
+</script>
+
+<script>
+/* 我的第一张。→ 或点一下：下一拍　← 上一拍　R 重放　F 全屏
+   只改这一段。改完存盘，回到浏览器刷新。 */
+
+// ── 从这里开始换 ──────────────────────────────
+
+const 单位 = '张';              // 一条记录叫一张、一件、一次，还是一天
+const 出处 = '示例数据';         // 屏幕左下角的小字。换成自己的数据以后，写清楚数据从哪来
+const 点亮 = '静物';            // 点亮哪一类。要和下面表里的字一模一样
+
+// 两列：日期、类别。在 Excel 里选中这两列，复制，贴在下面两个 ` 中间，把原来的盖掉，两头的 ` 留着
+const 表 = `
+2026-09-01	人像
+2026-09-04	风景
+2026-09-07	抽象
+2026-09-10	人像
+2026-09-12	风景
+2026-09-14	人像
+2026-09-15	人像
+2026-09-16	风景
+2026-09-18	人像
+2026-09-20	静物
+2026-09-22	风景
+2026-09-25	风景
+2026-09-26	风景
+2026-09-28	风景
+2026-09-28	风景
+2026-09-30	静物
+2026-10-01	风景
+2026-10-01	风景
+2026-10-02	抽象
+2026-10-03	人像
+2026-10-04	风景
+2026-10-05	静物
+2026-10-08	人像
+2026-10-09	抽象
+2026-10-12	风景
+2026-10-14	风景
+2026-10-15	静物
+2026-10-16	风景
+2026-10-17	风景
+2026-10-19	人像
+2026-10-21	人像
+2026-10-22	风景
+2026-10-23	人像
+2026-10-25	人像
+2026-10-26	静物
+2026-10-29	风景
+2026-10-30	抽象
+2026-10-30	抽象
+2026-10-31	人像
+2026-10-31	静物
+2026-11-02	风景
+2026-11-04	人像
+2026-11-06	风景
+2026-11-07	人像
+2026-11-08	风景
+2026-11-09	抽象
+2026-11-11	风景
+2026-11-12	抽象
+2026-11-13	人像
+2026-11-13	人像
+2026-11-14	人像
+2026-11-14	静物
+2026-11-14	风景
+2026-11-16	人像
+2026-11-17	风景
+2026-11-20	静物
+2026-11-21	人像
+2026-11-22	风景
+2026-11-22	人像
+2026-11-25	人像
+`;
+
+// ── 换到这里为止 ──────────────────────────────
+</script>
+
+<script src="kit/gw.js"></script>
+<script src="kit/gw-stage.js"></script>
+<script src="kit/fields/pullback.js"></script>
+<script>
+// 下面不用改
+try {
+  if (!window.GW) throw new Error('没有找到 kit 文件夹。它要和这一页放在一起，整包解压以后再打开。');
+  const rows = 表.split(/\r?\n/).map(x => x.trim()).filter(Boolean).map((行, i) => {
+    const 隔 = 行.includes('\t') ? /\s*\t\s*/ : /[,，]/.test(行) ? /\s*[,，]\s*/ : /\s+/;      // 有 Tab 只按 Tab 分，格子里的空格就留着。没有 Tab 才看逗号，再没有才看空格
+    const [when, cat, name] = 行.split(隔), 几点 = /^\d{1,2}[:：]\d{2}/;
+    if (/^\d{4}\D.*\d[:：]\d{2}/.test(when) || (String(隔) === String(/\s+/) && 几点.test(cat || ''))) throw new Error('表里第 ' + (i + 1) + ' 行的日期后面带了时间：' + 行 + '\n去掉时间，只留 2026-09-01 这样。');
+    const m = /^(\d{4})(?:[-\/.年](\d{1,2}))?(?:[-\/.月](\d{1,2}))?[日月年]?$/.exec(when);
+    if (!m) { if (!i && cat && !/[\d０-９一二三四五六七八九十]/.test(when)) return null; throw new Error('表里第 ' + (i + 1) + ' 行的日期看不懂：' + 行 + '\n写成 2026-09-01 这样。'); }      // 第一行的日期那一格里没有数字，才当它是表头
+    if ((m[2] && (m[2] < 1 || m[2] > 12)) || (m[3] && (m[3] < 1 || m[3] > new Date(m[1], m[2], 0).getDate()))) throw new Error('表里第 ' + (i + 1) + ' 行没有这一天：' + 行);
+    if (!cat) throw new Error('表里第 ' + (i + 1) + ' 行没有类别：' + 行);
+    return { when: [m[1], m[2], m[3]].filter(Boolean).map(x => x.padStart(2, '0')).join('-'), cat, ...(name ? { name } : {}) };
+  }).filter(Boolean).sort((a, b) => a.when < b.when ? -1 : a.when > b.when ? 1 : 0);
+  if (!rows.length) throw new Error('表是空的。');
+  if (!rows.some(x => x.cat === 点亮)) throw new Error('「点亮」写的是「' + 点亮 + '」，表里没有这一类。\n表里有：' + [...new Set(rows.map(x => x.cat))].join('、'));
+  const T = window.T = GW.stage('#s', { field: 'pullback', auto: true, data: { rows, pick: 点亮, unit: 单位, from: 出处 } });
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') T.next(); if (e.key === 'ArrowLeft') T.prev(); if (e.key === 'r' || e.key === 'R') T.replay();
+    if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  document.getElementById('s').addEventListener('click', () => T.next());
+} catch (e) { 出错(e.message); }
+</script>
+</body>
+</html>

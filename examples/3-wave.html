@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>起伏 · 六十一年的海面温度</title>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;500&family=Noto+Sans+SC:wght@400;500&family=Geist+Mono:wght@400&display=swap">   <!-- 字体从谷歌取。取不到就用电脑里的字，照样能放 -->
+<style>
+  html, body { margin: 0; height: 100%; background: #060708; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  #s { width: min(100vw, 177.78vh); }                       /* 16:9，窗口多大就多大 */
+</style>
+</head>
+<body>
+<div id="s"></div>
+<script>
+// 出错的时候，把原因写在屏幕上。这一段不用改
+function 出错(话) { if (出错.过) return; 出错.过 = true; document.body.style.cssText = 'display:block;background:#efede7;color:#1a1a18;overflow:auto'; document.body.innerHTML = '<p style="font:28px/1.8 sans-serif;max-width:26em;margin:12vh auto;padding:0 1em;white-space:pre-wrap"></p>'; document.body.firstChild.textContent = '画不出来。\n' + 话 + '\n\n改完存盘，回到这里刷新。'; }
+onerror = (话, 哪页, 行) => { 出错(/Script error/.test(话) ? '有一个文件没有读到，或者里面写错了。看看 kit 文件夹在不在，有没有改过。' : '第 ' + 行 + ' 行附近写错了，多半是少了引号、逗号，或者用了中文标点。\n' + 话); };
+</script>
+
+<script>
+// 起伏（wave）：一行是一年，一个大点是一个月，高低是海面温度
+// 公开数据：美国国家海洋和大气管理局 ERSST v3b，Niño 1+2 海区，1950—2010 年，公有领域
+// 红的是正在看的那一年：第 4 拍往里扫，停在最后一年。第 5 拍回到最高的那一年
+// 数据已经写在 kit/fields/wave.js 里。换成自己的，把「const 数据 = undefined;」那一行删掉，把下面这一段贴上去，再改里面的字和数
+/*
+const 数据 = {
+  rows: [                                                                 // 一行是一年。建议 16 行以上，每行一样多，不能有空
+    { name: '2021', v: [3, 5, 9, 14, 20, 24, 28, 27, 23, 17, 11, 5] },
+    { name: '2022', v: [4, 4, 11, 16, 20, 25, 30, 30, 24, 17, 13, 4] },
+    { name: '2023', v: [2, 6, 10, 15, 21, 25, 29, 28, 24, 18, 10, 6] },
+  ],
+  cols: ['1 月', '2 月', '3 月', '4 月', '5 月', '6 月', '7 月', '8 月', '9 月', '10 月', '11 月', '12 月'],
+  what: '气温',            // 量的是什么
+  unit: '℃',              // 数后面的单位，没有就写 ''
+  per: '年',               // 一行是一年，还是一天、一次
+  rec: '个月',             // 一个点是一个月，还是一个小时，写「个月」「个小时」
+  ticks: [0, 6, 11],       // 下面标哪几列的名字，从 0 数
+  from: '示例数据',         // 数据从哪来
+};
+*/
+const 数据 = undefined;
+</script>
+
+<script src="../kit/gw.js"></script>
+<script src="../kit/gw-stage.js"></script>
+<script src="../kit/fields/wave.js"></script>
+<script>
+// 下面不用改
+try {
+  if (!window.GW) throw new Error('没有找到 kit 文件夹。它要和 examples 文件夹放在一起，整包解压以后再打开。');
+  const T = window.T = GW.stage('#s', { field: 'wave', auto: true, data: 数据 });
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') T.next(); if (e.key === 'ArrowLeft') T.prev(); if (e.key === 'r' || e.key === 'R') T.replay();
+    if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  document.getElementById('s').addEventListener('click', () => T.next());
+} catch (e) { 出错(e.message); }
+</script>
+</body>
+</html>

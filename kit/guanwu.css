@@ -1,0 +1,99 @@
+/* 观物 kit · 样式表（guanwu.css）
+   给网页、说明页用。两面：纸底 data-face="paper"，黑底 data-face="black"。不写就跟着看的人的深浅色走。
+   字体从 Google Fonts 载：
+   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;500&family=Noto+Sans+SC:wght@400;500&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+   全站规矩：直角、无投影、无渐变。只有一种强调色。线都在量东西或分格。 */
+
+/* ---------- 颜色和字：名字和 tokens.json 对得上 ---------- */
+:root {
+  --gw-paper: #efede7; --gw-ink: #1a1a18; --gw-ink2: #5a5852; --gw-rule: #b8b5ac; --gw-grey: #8a877f; --gw-grey-print: #696660;
+  --gw-cinnabar: #b23f2a; --gw-black: #060708; --gw-dim: #a5a39b; --gw-hot: #ec5f3e; --gw-human: #f3e6dc; --gw-archive: #e4e6e1; --gw-lift: #14161a;
+  --gw-serif: "Noto Serif SC", "Songti SC", "Source Han Serif SC", serif;
+  --gw-sans: "Noto Sans SC", "PingFang SC", "Source Han Sans SC", system-ui, sans-serif;
+  --gw-mono: "Geist Mono", "Noto Sans SC", ui-monospace, monospace;
+  --gw-latin: "Instrument Serif", "Noto Serif SC", serif;
+  --gw-hair: 1px; --gw-line: 1.5px; --gw-strong: 2.5px;
+  --gw-gap: 24px; --gw-edge: clamp(20px, 5vw, 96px);
+}
+:root, [data-face="paper"] { --bg: var(--gw-paper); --fg: var(--gw-ink); --sub: var(--gw-ink2); --line: var(--gw-rule); --mute: var(--gw-grey); --hot: var(--gw-cinnabar); --field: var(--gw-archive); color-scheme: light; }
+[data-face="black"] { --bg: var(--gw-black); --fg: var(--gw-paper); --sub: var(--gw-dim); --line: var(--gw-ink2); --mute: var(--gw-grey); --hot: var(--gw-hot); --field: var(--gw-lift); color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-face]) { --bg: var(--gw-black); --fg: var(--gw-paper); --sub: var(--gw-dim); --line: var(--gw-ink2); --mute: var(--gw-grey); --hot: var(--gw-hot); --field: var(--gw-lift); color-scheme: dark; } }
+:root[data-theme="dark"]:not([data-face]) { --bg: var(--gw-black); --fg: var(--gw-paper); --sub: var(--gw-dim); --line: var(--gw-ink2); --mute: var(--gw-grey); --hot: var(--gw-hot); --field: var(--gw-lift); color-scheme: dark; }
+
+/* ---------- 一页 ---------- */
+.gw { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.8 var(--gw-sans); -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+.gw *, .gw *::before, .gw *::after { box-sizing: border-box; }
+.gw main { max-width: 1728px; margin: 0 auto; padding: 0 var(--gw-edge) 96px; }
+.gw p { margin: 0 0 1em; max-width: 38em; text-wrap: pretty; }
+.gw a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.gw a:hover { color: var(--hot); }
+.gw :focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
+.gw code, .gw kbd { font: 400 .92em var(--gw-mono); }
+.gw pre { overflow-x: auto; margin: 0 0 1.4em; padding: 14px 16px; background: var(--field); font: 400 14px/1.65 var(--gw-mono); }
+
+/* 两种字声：很大的细宋体，或者小而准的标签。中间不设别的 */
+.gw-word { font: 200 clamp(64px, 12vw, 200px)/1.05 var(--gw-serif); letter-spacing: -.02em; margin: 0; }
+.gw-h1 { font: 300 clamp(38px, 5vw, 64px)/1.2 var(--gw-serif); letter-spacing: -.01em; margin: 0 0 .5em; text-wrap: balance; }
+.gw-h2 { font: 300 clamp(26px, 3vw, 40px)/1.3 var(--gw-serif); margin: 0 0 .7em; text-wrap: balance; }
+.gw-h3 { font: 500 18px/1.5 var(--gw-sans); margin: 0 0 .5em; }
+.gw-lead { font: 400 clamp(17px, 1.4vw, 20px)/1.8 var(--gw-sans); color: var(--fg); max-width: 34em; }
+.gw-sub { color: var(--sub); }
+.gw-latin { font: italic 400 1.12em/1.3 var(--gw-latin); }
+.gw-tag { font: 400 13px/1.5 var(--gw-mono); letter-spacing: .03em; color: var(--sub); }
+.gw-source { font: 400 13px/1.6 var(--gw-sans); color: var(--sub); }
+
+/* 大数：数用细宋体，单位跟在后面，小一截 */
+.gw-num { display: inline-flex; align-items: baseline; gap: .14em; font: 300 clamp(44px, 6vw, 96px)/1.1 var(--gw-serif); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.gw-num > small { font: 400 .34em/1 var(--gw-sans); color: var(--sub); }
+
+/* 线：页眉一道墨线，别处都是细线 */
+.gw-rule { border: 0; border-top: var(--gw-line) solid var(--fg); margin: 0; }
+.gw-hair { border: 0; border-top: var(--gw-hair) solid var(--line); margin: 0; }
+
+/* ---------- 标本抽屉：不等宽的直角格子 ---------- */
+.gw-drawer { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gw-gap); row-gap: 48px; align-items: start; }
+.gw-drawer > * { grid-column: span 12; min-width: 0; }
+@media (min-width: 900px) { .gw-drawer > [data-span="3"] { grid-column: span 3; } .gw-drawer > [data-span="4"] { grid-column: span 4; } .gw-drawer > [data-span="5"] { grid-column: span 5; } .gw-drawer > [data-span="7"] { grid-column: span 7; } .gw-drawer > [data-span="8"] { grid-column: span 8; } .gw-drawer > [data-span="9"] { grid-column: span 9; } }
+
+/* ---------- 三种框，意思是固定的 ---------- */
+.gw-card { border: var(--gw-line) solid var(--fg); background: var(--bg); padding: 20px; }                                  /* 有数据的、查过的 */
+.gw-card[data-kind="key"] { border: var(--gw-strong) solid var(--hot); }                                                  /* 被指出的那一个，一屏一个 */
+.gw-card[data-kind="gap"] { border: 2px dashed var(--fg); }                                                               /* 缺的、说不准的、等人补的 */
+.gw-card h4 { font: 500 17px/1.5 var(--gw-sans); margin: 0; } .gw-card p { margin: 2px 0 0; color: var(--sub); }
+
+/* ---------- 表：只有横的细线 ---------- */
+.gw-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.65; }
+.gw-table th { text-align: left; font: 400 13px/1.5 var(--gw-mono); letter-spacing: .03em; color: var(--sub); padding: 0 18px 8px 0; border-bottom: var(--gw-line) solid var(--fg); vertical-align: bottom; }
+.gw-table td { padding: 11px 18px 11px 0; border-bottom: var(--gw-hair) solid var(--line); vertical-align: top; }
+.gw-table td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gw-wide { overflow-x: auto; }
+
+/* ---------- 页眉目录条：长的、分段的才用。只放词 ---------- */
+.gw-strip { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: baseline; font: 400 15px/1.6 var(--gw-sans); color: var(--mute); padding: 14px 0; border-bottom: var(--gw-line) solid var(--fg); }
+.gw-strip [aria-current="true"], .gw-strip [aria-current="page"] { color: var(--fg); border-bottom: var(--gw-strong) solid var(--hot); padding-bottom: 3px; }
+
+/* ---------- 台子和调参数的面板 ---------- */
+.gw-stage { background: var(--gw-black); width: 100%; aspect-ratio: 16 / 9; }
+.gw-panel { font: 400 14px/1.5 var(--gw-sans); color: var(--fg); }
+.gw-panel button { font: 400 14px/1 var(--gw-sans); color: inherit; background: none; border: var(--gw-hair) solid var(--line); border-radius: 0; min-height: 40px; min-width: 40px; padding: 0 12px; cursor: pointer; }
+.gw-panel button:hover { border-color: var(--fg); }
+.gw-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.gw-beat { font-family: var(--gw-mono) !important; padding: 0 !important; }
+.gw-beat[aria-current="step"] { border-color: var(--fg) !important; box-shadow: inset 0 -3px 0 var(--fg); }
+.gw-go { background: var(--fg) !important; color: var(--bg) !important; border-color: var(--fg) !important; padding: 0 18px !important; }
+.gw-line { display: flex; align-items: center; gap: 12px; margin: 12px 0 20px; }
+.gw-line input { flex: 1; min-width: 0; } .gw-now { font: 400 13px/1 var(--gw-mono); color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 9em; text-align: right; }
+.gw-group { border: 0; border-top: var(--gw-hair) solid var(--line); margin: 0; padding: 12px 0 8px; min-width: 0; }
+.gw-group legend { float: left; font: 500 14px/1.5 var(--gw-sans); padding: 0; margin-right: 10px; } .gw-why { color: var(--sub); margin: 0 0 8px !important; font-size: 13px; line-height: 1.6 !important; } .gw-group legend + .gw-why::after { content: ""; display: block; clear: both; }
+.gw-row { display: grid; grid-template-columns: minmax(0, auto) minmax(max-content, 1fr) auto; gap: 0 10px; align-items: baseline; padding: 5px 0; cursor: pointer; } .gw-row input { grid-column: 1 / -1; width: 100%; margin: 0; }
+.gw-name { color: var(--fg); } .gw-row > .gw-val { grid-column: 3; } .gw-panel .gw-sweep { white-space: nowrap; min-height: 24px; min-width: 0; padding: 2px 6px; font-size: 13px; justify-self: start; border-color: transparent; color: var(--sub); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } .gw-panel .gw-sweep:hover { color: var(--hot); border-color: transparent; } .gw-val { font: 400 13px/1.6 var(--gw-mono); color: var(--sub); font-variant-numeric: tabular-nums; } .gw-row.on .gw-val { color: var(--hot); }
+.gw-foot { display: flex; gap: 6px; padding-top: 12px; border-top: var(--gw-hair) solid var(--line); flex-wrap: wrap; } .gw-ghost { color: var(--sub) !important; overflow-wrap: anywhere; } .gw-json { display: block; padding: 8px 0; overflow-wrap: anywhere; user-select: all; }
+.gw-not { margin-top: 16px; padding: 12px 14px; border: 1.5px dashed var(--line); color: var(--sub); font-size: 13px; line-height: 1.7; } .gw-not b { font-weight: 500; color: var(--fg); } .gw-not p { margin: 0; }
+/* 滑杆：一根细线，一个方块 */
+.gw-panel input[type="range"] { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; cursor: pointer; }
+.gw-panel input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--mute); } .gw-panel input[type="range"]::-moz-range-track { height: 1px; background: var(--mute); }
+.gw-panel input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 20px; margin-top: -10px; background: var(--fg); border: 0; border-radius: 0; } .gw-panel input[type="range"]::-moz-range-thumb { width: 12px; height: 20px; background: var(--fg); border: 0; border-radius: 0; }
+.gw-row.on input[type="range"]::-webkit-slider-thumb { background: var(--hot); } .gw-row.on input[type="range"]::-moz-range-thumb { background: var(--hot); }
+
+@media (prefers-reduced-motion: reduce) { .gw *, .gw *::before, .gw *::after { animation: none !important; transition: none !important; } }
+@media print { :root, .gw, [data-face="black"], [data-face="paper"] { --bg: #fff; --fg: var(--gw-ink); --sub: var(--gw-ink2); --line: var(--gw-rule); --mute: var(--gw-grey-print); --hot: var(--gw-cinnabar); --field: var(--gw-archive); } .gw { background: none; } .gw-panel { display: none; } }

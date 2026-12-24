@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>落雨 · 从哪年开始密起来</title>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;500&family=Noto+Sans+SC:wght@400;500&family=Geist+Mono:wght@400&display=swap">   <!-- 字体从谷歌取。取不到就用电脑里的字，照样能放 -->
+<style>
+  html, body { margin: 0; height: 100%; background: #060708; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  #s { width: min(100vw, 177.78vh); }                       /* 16:9，窗口多大就多大 */
+</style>
+</head>
+<body>
+<div id="s"></div>
+<script>
+// 出错的时候，把原因写在屏幕上。这一段不用改
+function 出错(话) { if (出错.过) return; 出错.过 = true; document.body.style.cssText = 'display:block;background:#efede7;color:#1a1a18;overflow:auto'; document.body.innerHTML = '<p style="font:28px/1.8 sans-serif;max-width:26em;margin:12vh auto;padding:0 1em;white-space:pre-wrap"></p>'; document.body.firstChild.textContent = '画不出来。\n' + 话 + '\n\n改完存盘，回到这里刷新。'; }
+onerror = (话, 哪页, 行) => { 出错(/Script error/.test(话) ? '有一个文件没有读到，或者里面写错了。看看 kit 文件夹在不在，有没有改过。' : '第 ' + 行 + ' 行附近写错了，多半是少了引号、逗号，或者用了中文标点。\n' + 话); };
+</script>
+
+<script>
+// 落雨（rain）：一滴是一个 AI 模型，照发布日期落下来
+// 公开数据：Epoch AI，AI 模型数据库，https://epoch.ai/data/ai-models ，CC BY 4.0，截到 2026-11-18
+// 数据已经写在 kit/fields/rain.js 里。换成自己的，把下面写成 { t: [2003.5, 2008.2], unit: '件', first: '第一件', from: '示例数据' }
+// 日期怎么换成小数，看 kit/fields/rain.md
+const 数据 = undefined;
+</script>
+
+<script src="../kit/gw.js"></script>
+<script src="../kit/gw-stage.js"></script>
+<script src="../kit/fields/rain.js"></script>
+<script>
+// 下面不用改
+try {
+  if (!window.GW) throw new Error('没有找到 kit 文件夹。它要和 examples 文件夹放在一起，整包解压以后再打开。');
+  const T = window.T = GW.stage('#s', { field: 'rain', auto: true, data: 数据 });
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') T.next(); if (e.key === 'ArrowLeft') T.prev(); if (e.key === 'r' || e.key === 'R') T.replay();
+    if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  document.getElementById('s').addEventListener('click', () => T.next());
+} catch (e) { 出错(e.message); }
+</script>
+</body>
+</html>

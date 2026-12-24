@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一张表看三遍 · 示例数据</title>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;500&family=Noto+Sans+SC:wght@400;500&family=Geist+Mono:wght@400&display=swap">   <!-- 字体从谷歌取。取不到就用电脑里的字，照样能放 -->
+<style>
+  html, body { margin: 0; height: 100%; background: #060708; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  #s { width: min(100vw, 177.78vh); }                       /* 16:9，窗口多大就多大 */
+</style>
+</head>
+<body>
+<div id="s"></div>
+<script>
+// 出错的时候，把原因写在屏幕上。这一段不用改
+function 出错(话) { if (出错.过) return; 出错.过 = true; document.body.style.cssText = 'display:block;background:#efede7;color:#1a1a18;overflow:auto'; document.body.innerHTML = '<p style="font:28px/1.8 sans-serif;max-width:26em;margin:12vh auto;padding:0 1em;white-space:pre-wrap"></p>'; document.body.firstChild.textContent = '画不出来。\n' + 话 + '\n\n改完存盘，回到这里刷新。'; }
+onerror = (话, 哪页, 行) => { 出错(/Script error/.test(话) ? '有一个文件没有读到，或者里面写错了。看看 kit 文件夹在不在，有没有改过。' : '第 ' + 行 + ' 行附近写错了，多半是少了引号、逗号，或者用了中文标点。\n' + 话); };
+</script>
+
+<script>
+/* 一张表，接着看三遍：退远（pullback）→ 进抽屉（drawer）→ 退远的后一半。
+   → 下一拍　← 上一拍　1—3 跳到第几种　R 重放　F 全屏　M 静音
+   第一次换自己的数据，改「我的第一张.html」更快。这一页给要把几种画法连起来放的人。 */
+
+// ── 改这里：数据。一行一件，照先后排好。这一份是随机数造的
+const 出处 = '示例数据';          // 屏幕左下角的小字
+const 单位 = '件';               // 一条记录叫什么
+const 点亮 = '铜';               // 点亮哪一类，表里要有
+const 按什么分 = '材质';          // 进抽屉那一场，屏上写的规则
+const 类 = ['陶', '瓷', '铜', '玉', '木'];       // 一共几类，每类一个抽屉。不在里面的，留在外面
+let 种子 = 7; const 随机 = () => (种子 = 种子 * 16807 % 2147483647) / 2147483647;
+const 表 = Array.from({ length: 1200 }, (_, i) => ({
+  when: String(1950 + Math.floor(75 * Math.sqrt(i / 1200))),                                         // 哪一年，也可以写 '2026-09-01'
+  cat: 随机() < .012 ? '认不出' : 类[Math.min(4, Math.floor(6 * Math.pow(随机(), 1.8)))],            // 哪一类
+}));
+</script>
+
+<script src="kit/gw.js"></script>
+<script src="kit/gw-sound.js"></script>
+<script src="kit/gw-stage.js"></script>
+<script src="kit/gw-show.js"></script>
+<script src="kit/fields/pullback.js"></script>
+<script src="kit/fields/drawer.js"></script>
+<script>
+try {
+  if (!window.GW) throw new Error('没有找到 kit 文件夹。它要和这一页放在一起，整包解压以后再打开。');
+  const 这一件 = 表.findIndex(x => x.cat === 点亮);          // 红的是哪一件：这一类里最早的，从头到尾都是它
+  if (这一件 < 0) throw new Error('「点亮」写的是「' + 点亮 + '」，表里没有这一类。');
+  const 认 = { rows: 表, pick: 点亮, one: 这一件, unit: 单位, from: 出处 };
+  // 先放哪种，再放哪种。想少放一种，删掉那一整行，连行末的逗号。两种之间怎么接，看 docs/kit.md 第八节
+  window.SHOW = GW.show('#s', [
+    { field: 'pullback', data: { ...认, end: 'kinds' } },                                             // 认住一件，退到全部，数出这一类
+    { field: 'drawer', face: 'paper', data: { kinds: 类, rule: 按什么分, unsure: '认不出', unit: 单位, one: 这一件, from: 出处, items: 表.map(x => ({ c: 类.indexOf(x.cat) })) } },     // 按规则收进抽屉
+    { field: 'pullback', data: 认, beats: [4, 5], land: 'end' },                                      // 全部排成一盘，再认回那一件
+  ], { sound: true });
+} catch (e) { 出错(e.message); }
+</script>
+</body>
+</html>

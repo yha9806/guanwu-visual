@@ -1,0 +1,11 @@
+类	名字	等于多少	单位	屏上怎么写	原文片段	网址	备注
+面积	A2 海报	0.24948	平方米	张 A2 海报	Format A0 has an area of one square meter.	https://www.cl.cam.ac.uk/~mgk25/iso-paper.html	420×594 毫米相乘。剑桥大学页面讲解 ISO 216，不是标准正文
+面积	足球场	7140	平方米	个足球场	recommended field of play dimensions are 105 metres x 68 metres	https://inside.fifa.com/innovation/stadium-guidelines/technical-guidelines/stadiums-guidelines/pitch-dimensions-and-surrounding-areas	FIFA 推荐尺寸 105×68 米，相乘自算
+面积	西湖	6380000	平方米	个西湖	总面积达59.04平方千米，其中湖面6.38平方千米	https://web.archive.org/web/20260722234327id_/https://westlake.hangzhou.gov.cn/	湖面。换个城市讲，换成当地人走过的地方
+面积	浙江	105500000000	平方米	个浙江	浙江陆域面积 10.55 万平方公里，占全国陆域面积的 1.1%	https://fdi.mofcom.gov.cn/resource/pdf/2019/12/28/02c0a97601c84bd090cc2b17cb5fbddc.pdf	陆域，含水面 5.05%
+面积	非洲	30311000000000	平方米	个非洲	2.6          36       10    30 311         39	https://unstats.un.org/unsd/demographic/products/dyb/dyb2015/Table01.pdf	联合国人口年鉴 2015，surface area，单位千平方公里
+面积	地球表面	510072000000000	平方米	个地球表面	total: 510.072 million sq km	https://web.archive.org/web/20191231064238id_/https://www.cia.gov/library/publications/the-world-factbook/geos/xx.html	按 NASA 平均半径自算 510,064,472 平方公里，相符
+时间	辈子	2524608000	秒	辈子			按 80 年算，自己定的假设，用的时候要说出来
+电	问一次 AI	0.24	瓦时	问一次 AI（Gemini，中位数）	the median Gemini Apps text prompt uses less energy than watching nine seconds of television (0.24 Wh)	https://arxiv.org/pdf/2508.15734	Google 自己的说法，中位的一次文字提问。原文说不到看九秒电视，没有给看电视是多少瓦时，所以别反过来当「看九秒电视＝0.24 瓦时」用
+电	中国三口之家一年家用电	3391	度	个三口之家用一年	城乡居民生活用电量15880亿千瓦时，同比增长6.3%	https://www.ndrc.gov.cn/wsdwhfz/202602/t20260204_1403586.html	2025 年。自算：15,880 亿度 ÷ 14.0489 亿人 × 3
+人	全世界	8000000000	人	让 80 亿人每人每秒算一次			约数。用的时候把「每人每秒一次」这个假设说出来
